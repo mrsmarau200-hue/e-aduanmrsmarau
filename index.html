@@ -130,7 +130,7 @@ dialog::backdrop{background:rgba(16,20,24,.5)}
 </head>
 <body>
 <header>
-  <div class="brand"><img src="logo.png" alt="Logo MRSM" onload="var s=document.getElementById('logoSvg');if(s)s.remove()" onerror="this.remove()"><svg id="logoSvg" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101418"/><path d="M9 11h14M9 16h10M9 21h7" stroke="#ffd84a" stroke-width="2.6" stroke-linecap="round"/></svg><div><small>MRSM Arau</small>Sistem Aduan Kerosakan</div></div>
+  <div class="brand"><img src="logo-mrsm.png" alt="Logo MRSM" onload="var s=document.getElementById('logoSvg');if(s)s.remove()" onerror="this.remove()"><svg id="logoSvg" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101418"/><path d="M9 11h14M9 16h10M9 21h7" stroke="#ffd84a" stroke-width="2.6" stroke-linecap="round"/></svg><div><small>MRSM Arau</small>Sistem Aduan Kerosakan</div></div>
   <nav aria-label="Menu utama">
     <a href="#aduan" data-v="aduan">Buat aduan</a>
     <a href="#semak" data-v="semak">Semak status</a>
@@ -498,7 +498,7 @@ function drawLap(){
   const tempoh=d||hg?`${d?tgl(d):'awal'} hingga ${hg?tgl(hg):'kini'}`:'Semua tarikh';
   const tapis=[tempoh,$('lStatus').value||'Semua status',$('lJenis').selectedIndex>0?$('lJenis').value:'Semua jenis'].join(' · ');
   const byJ=c.sub.map(s=>[s,l.filter(r=>r.subkategori===s)]).filter(x=>x[1].length);
-  $('lap').innerHTML=`<div class="lhead"><img src="logo.png" alt="" onerror="this.remove()"><div><h2>LAPORAN ADUAN KEROSAKAN ${esc(c.nama.toUpperCase())}</h2><p>MRSM Arau · Sistem Aduan Kerosakan</p><p>${esc(tapis)}</p></div></div>
+  $('lap').innerHTML=`<div class="lhead"><img src="logo-mara.png" alt="Logo MARA" onerror="this.remove()"><img src="logo-mrsm.png" alt="Logo MRSM" onerror="this.remove()"><div><h2>LAPORAN ADUAN KEROSAKAN ${esc(c.nama.toUpperCase())}</h2><p>MAKTAB RENDAH SAINS MARA ARAU · Sistem Aduan Kerosakan</p><p>${esc(tapis)}</p></div></div>
   <div class="lsum"><div><b>${l.length}</b><span>Jumlah aduan</span></div><div><b>${n('Baru')}</b><span>Baru</span></div><div><b>${n('Dalam Tindakan')}</b><span>Dalam Tindakan</span></div><div><b>${n('Selesai')}</b><span>Selesai</span></div>
   <div><b>${l.length?Math.round(n('Selesai')/l.length*100):0}%</b><span>Kadar selesai</span></div><div><b>${purata==null?'-':purata.toFixed(1)}</b><span>Purata hari selesai</span></div></div>
   ${byJ.length?`<table class="tbl" style="max-width:640px"><thead><tr><th>Jenis kerosakan</th><th>Jumlah</th><th>Baru</th><th>Dalam Tindakan</th><th>Selesai</th></tr></thead><tbody>${byJ.map(([s,x])=>`<tr><td>${esc(s)}</td><td>${x.length}</td>${ST.map(t=>`<td>${x.filter(r=>r.status===t).length}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}
