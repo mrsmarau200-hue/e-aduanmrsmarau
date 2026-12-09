@@ -98,8 +98,7 @@ textarea{min-height:110px;resize:vertical}
   <nav aria-label="Menu utama">
     <a href="#aduan" data-v="aduan">Buat aduan</a>
     <a href="#semak" data-v="semak">Semak status</a>
-    <a href="#staf-ict" data-v="staf-ict">Staf ICT</a>
-    <a href="#staf-teknikal" data-v="staf-teknikal">Staf Teknikal</a>
+    <a href="#staf" data-v="staf" id="navStaf">Log masuk staf</a>
   </nav>
 </header>
 <main>
@@ -153,8 +152,8 @@ textarea{min-height:110px;resize:vertical}
 
   <section id="v-staf" class="hide">
     <div id="lock" class="lock">
-      <div class="ic" id="lockIc"></div>
-      <h1 id="lockT"></h1>
+      <div class="ic" style="background:var(--card);color:var(--ink)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+      <h1>Log masuk staf</h1>
       <p class="lead">Log masuk dengan ID staf (No gaji) dan kata laluan.</p>
       <form id="pfrm" novalidate style="text-align:start">
         <div class="f"><label for="lid">ID staf (No gaji)</label><input id="lid" type="text" inputmode="numeric" autocomplete="username"></div>
@@ -162,7 +161,7 @@ textarea{min-height:110px;resize:vertical}
         <button class="btn" type="submit" style="width:100%">Log masuk</button>
       </form>
       <div id="perr" class="err" role="alert" style="margin-top:10px"></div>
-      <p class="note">Kali pertama: kata laluan ialah No gaji anda. Sistem akan minta tukar selepas log masuk.</p>
+      <p class="note">Kali pertama: kata laluan ialah No gaji anda. Belum berdaftar? Hubungi admin sistem.</p>
     </div>
     <div id="tukar" class="lock hide">
       <h1>Tukar kata laluan</h1>
@@ -177,26 +176,24 @@ textarea{min-height:110px;resize:vertical}
     </div>
     <div id="dash" class="hide">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end">
-        <div><h1 id="dT"></h1><p class="lead" style="margin:0" id="dSub"></p></div>
-        <div class="act"><button class="btn ghost sm hide" id="urusBtn" type="button" aria-expanded="false">Urus staf</button><button class="btn ghost sm" id="pwBtn" type="button">Tukar kata laluan</button><button class="btn ghost sm" id="muat" type="button">Muat semula</button><button class="btn ghost sm" id="keluar" type="button">Log keluar</button></div>
+        <div><div class="act hide" id="unitSw" role="tablist" style="margin-bottom:10px"><button class="btn sm" type="button" data-unit="ict">Aduan ICT</button><button class="btn ghost sm" type="button" data-unit="tek">Aduan Teknikal</button></div><h1 id="dT"></h1><p class="lead" style="margin:0" id="dSub"></p></div>
+        <div class="act"><button class="btn ghost sm hide" id="urusBtn" type="button" aria-expanded="false">Pengguna</button><button class="btn ghost sm" id="pwBtn" type="button">Tukar kata laluan</button><button class="btn ghost sm" id="muat" type="button">Muat semula</button><button class="btn ghost sm" id="keluar" type="button">Log keluar</button></div>
       </div>
       <div id="urus" class="item hide" style="margin-top:14px">
-        <h2 style="margin:0 0 4px;font-size:18px">Urus staf</h2>
-        <p class="note" style="margin:0 0 12px">Pilih peranan untuk beri akses: <b>Admin</b> (boleh urus staf) atau <b>Staf</b>. Kosong = tiada akses. Tanda "Terima email" untuk PIC yang perlu dapat email setiap aduan baharu.</p>
-        <div class="tools"><input id="uq" type="text" placeholder="Cari nama atau No gaji…" aria-label="Cari staf"><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="uAkses"> Hanya yang ada akses</label></div>
-        <div class="list" id="ulist" style="max-height:480px;overflow:auto"></div>
-        <details style="margin-top:12px"><summary class="lbl" style="cursor:pointer">Tambah staf baharu (tiada dalam senarai)</summary>
-          <div class="row2" style="margin-top:10px">
-            <div class="f"><label for="nId">ID staf (No gaji)</label><input id="nId" type="text" inputmode="numeric"></div>
-            <div class="f"><label for="nNama">Nama</label><input id="nNama" type="text"></div>
-          </div>
-          <div class="row2">
-            <div class="f"><label for="nJaw">Jawatan</label><input id="nJaw" type="text"></div>
-            <div class="f"><label for="nEmel">Emel</label><input id="nEmel" type="text" inputmode="email" autocapitalize="off"></div>
-          </div>
-          <div class="act"><select id="nPer" aria-label="Peranan"><option value="Staf">Staf</option><option value="Admin">Admin</option></select><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nEm"> Terima email</label><button class="btn sm" id="nSimpan" type="button">Tambah</button><span class="note" id="nMsg" role="status"></span></div>
-          <p class="note">Kata laluan pertama staf baharu = No gaji.</p>
-        </details>
+        <h2 style="margin:0 0 4px;font-size:18px">Pengguna berdaftar</h2>
+        <p class="note" style="margin:0 0 12px">Staf ICT hanya nampak aduan ICT, staf Teknikal hanya aduan Teknikal. <b>Admin</b> nampak kedua-duanya dan boleh daftar pengguna. Tanda <b>Terima email</b> untuk PIC yang perlu dapat email setiap aduan baharu.</p>
+        <div class="list" id="ulist"></div>
+        <h2 style="margin:20px 0 4px;font-size:18px">Daftar pengguna</h2>
+        <p class="note" style="margin:0 0 10px">Taip No gaji. Nama, jawatan dan emel diisi sendiri jika ada dalam senarai staf. Kata laluan pertama = No gaji.</p>
+        <div class="row2">
+          <div class="f"><label for="nId">ID staf (No gaji)</label><input id="nId" type="text" inputmode="numeric" autocomplete="off"></div>
+          <div class="f"><label for="nNama">Nama</label><input id="nNama" type="text"></div>
+        </div>
+        <div class="row2">
+          <div class="f"><label for="nJaw">Jawatan</label><input id="nJaw" type="text"></div>
+          <div class="f"><label for="nEmel">Emel</label><input id="nEmel" type="text" inputmode="email" autocapitalize="off"></div>
+        </div>
+        <div class="act"><select id="nKum" aria-label="Kumpulan"><option value="ICT">Kumpulan ICT</option><option value="Teknikal">Kumpulan Teknikal</option></select><select id="nPer" aria-label="Peranan"><option value="Staf">Staf</option><option value="Admin">Admin (semua)</option></select><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nEm"> Terima email</label><button class="btn sm" id="nSimpan" type="button">Daftar</button><span class="note" id="nMsg" role="status"></span></div>
       </div>
       <div class="stats" id="stats"></div>
       <div class="tools">
@@ -239,10 +236,10 @@ const call=async(fn,...a)=>{
 const store={
   add:(k,o)=>call('hantarAduan',k,o),
   find:(k,id)=>call('semakTiket',id),
-  upd:(k,id,p)=>call('kemaskiniAduan',k,tok(k),id,p.status,p.catatan),
+  upd:(k,id,p)=>call('kemaskiniAduan',k,tok(),id,p.status,p.catatan),
   watch(k,cb){
     let live=true;
-    const load=()=>call('senaraiAduan',k,tok(k)).then(r=>{if(live)cb(r.map(x=>({...x,id:x.tiket})))}).catch(e=>{if(live&&!sesiRalat(e))$('list').innerHTML='<div class="empty">'+esc(e.message||'Gagal memuatkan data.')+'</div>'});
+    const load=()=>call('senaraiAduan',k,tok()).then(r=>{if(live)cb(r.map(x=>({...x,id:x.tiket})))}).catch(e=>{if(live&&!sesiRalat(e))$('list').innerHTML='<div class="empty">'+esc(e.message||'Gagal memuatkan data.')+'</div>'});
     load();const t=setInterval(load,30000);reload=load;
     return()=>{live=false;clearInterval(t)};
   }
@@ -290,45 +287,48 @@ $('sfrm').addEventListener('submit',async e=>{
   ${a.catatan?`<p style="margin:10px 0 0"><b>Catatan staf:</b> ${esc(a.catatan)}</p>`:''}<ul class="hist" style="margin-top:10px">${h}</ul></div>`;
 });
 
-/* ---- Papan pemuka staf: log masuk ID staf + kata laluan ---- */
-let sk=null,rows=[],unsub=null,fs='Semua',staf=[];
-const mem={};
-const sesi=k=>{if(mem[k])return mem[k];try{return JSON.parse(sessionStorage.getItem('sesi:'+k)||'null')}catch(e){return null}};
-const tok=k=>(sesi(k)||{}).token||'';
-const setSesi=(k,v)=>{mem[k]=v;try{v?sessionStorage.setItem('sesi:'+k,JSON.stringify(v)):sessionStorage.removeItem('sesi:'+k)}catch(e){}};
+/* ---- Papan pemuka staf: SATU log masuk, terus ke kumpulan sendiri ---- */
+let sk=null,rows=[],unsub=null,fs='Semua',staf=[],dir=null,pilih=null;
+let S=null;try{S=JSON.parse(sessionStorage.getItem('sesi')||'null')}catch(e){}
+const tok=()=>(S||{}).token||'';
+const setSesi=v=>{S=v;try{v?sessionStorage.setItem('sesi',JSON.stringify(v)):sessionStorage.removeItem('sesi')}catch(e){};$('navStaf').textContent=v?'Papan pemuka':'Log masuk staf'};
+setSesi(S);
 const show=id=>['lock','tukar','dash'].forEach(x=>$(x).classList.toggle('hide',x!==id));
 /* Ralat sesi dari pelayan: tamat → log masuk semula; wajib tukar → skrin tukar kata laluan */
 function sesiRalat(e){
   const m=String(e&&e.message||'');
-  if(m.startsWith('SESI_TAMAT')){setSesi(sk,null);openStaf(sk);$('perr').textContent=m.replace(/^SESI_TAMAT:\s*/,'');return true}
+  if(m.startsWith('SESI_TAMAT')){setSesi(null);openStaf();$('perr').textContent=m.replace(/^SESI_TAMAT:\s*/,'');return true}
   if(m.startsWith('WAJIB_TUKAR')){bukaTukar(true);return true}
   return false;
 }
-function openStaf(k){
-  sk=k;const c=CAT[k];const sec=$('v-staf');sec.style.setProperty('--k',c.k);sec.style.setProperty('--kl',c.kl);
-  $('lockIc').innerHTML=document.querySelector(`label.cat.${k} .ic`).innerHTML;
-  $('lockT').textContent='Staf '+c.nama;$('dT').textContent='Aduan '+c.nama;
-  $('fsub').innerHTML=['Semua jenis',...c.sub].map(s=>`<option>${esc(s)}</option>`).join('');
-  $('lpw').value='';$('perr').textContent='';
+function openStaf(pref){
+  if(pref)pilih=pref;
   if(unsub){unsub();unsub=null}
-  urusShow(false);
-  const s=sesi(k);
-  if(!s){show('lock');return}
-  if(s.staf.wajibTukar){bukaTukar(true);return}
+  urusShow(false);$('lpw').value='';
+  if(!S){show('lock');return}
+  if(S.staf.wajibTukar){bukaTukar(true);return}
+  const units=S.staf.unit||[];
+  const k=units.includes(pilih)?pilih:units[0];sk=k;
+  const c=CAT[k];const sec=$('v-staf');sec.style.setProperty('--k',c.k);sec.style.setProperty('--kl',c.kl);
   show('dash');
-  $('dSub').textContent=`${s.staf.nama} · ${s.staf.peranan}`;
-  $('urusBtn').classList.toggle('hide',!s.staf.admin);
-  rows=[];$('list').innerHTML='<div class="empty">Memuatkan aduan…</div>';unsub=store.watch(k,r=>{rows=r;draw()});
+  $('unitSw').classList.toggle('hide',units.length<2);
+  $('unitSw').querySelectorAll('[data-unit]').forEach(b=>{b.classList.toggle('ghost',b.dataset.unit!==k);b.setAttribute('aria-selected',b.dataset.unit===k)});
+  $('dT').textContent='Aduan '+c.nama;
+  $('dSub').textContent=`${S.staf.nama} · ${S.staf.admin?'Admin':'Staf '+c.nama}`;
+  $('urusBtn').classList.toggle('hide',!S.staf.admin);
+  $('fsub').innerHTML=['Semua jenis',...c.sub].map(s=>`<option>${esc(s)}</option>`).join('');
+  fs='Semua';rows=[];$('list').innerHTML='<div class="empty">Memuatkan aduan…</div>';unsub=store.watch(k,r=>{rows=r;draw()});
 }
+$('unitSw').addEventListener('click',e=>{const b=e.target.closest('[data-unit]');if(b)openStaf(b.dataset.unit)});
 $('pfrm').addEventListener('submit',e=>{
   e.preventDefault();
-  const id=$('lid').value.trim(),pw=$('lpw').value,k=sk;
+  const id=$('lid').value.trim(),pw=$('lpw').value;
   if(!id||!pw){$('perr').textContent='Sila isi ID staf dan kata laluan.';return}
   const btn=$('pfrm').querySelector('button');btn.disabled=true;btn.textContent='Sedang log masuk…';$('perr').textContent='';
-  call('loginStaf',k,id,pw).then(r=>{setSesi(k,r);openStaf(k)}).catch(err=>{$('perr').textContent=err.message})
+  call('loginStaf',id,pw).then(r=>{setSesi(r);openStaf()}).catch(err=>{$('perr').textContent=err.message})
     .finally(()=>{btn.disabled=false;btn.textContent='Log masuk'});
 });
-$('keluar').addEventListener('click',()=>{const t=tok(sk);setSesi(sk,null);call('logKeluar',t).catch(()=>{});openStaf(sk)});
+$('keluar').addEventListener('click',()=>{const t=tok();setSesi(null);call('logKeluar',t).catch(()=>{});openStaf()});
 /* ---- Tukar kata laluan ---- */
 let wajib=false;
 function bukaTukar(paksa){
@@ -338,55 +338,69 @@ function bukaTukar(paksa){
   $('tBatal').textContent=paksa?'Log keluar':'Batal';
 }
 $('pwBtn').addEventListener('click',()=>bukaTukar(false));
-$('tBatal').addEventListener('click',()=>{if(wajib){$('keluar').click()}else openStaf(sk)});
+$('tBatal').addEventListener('click',()=>{if(wajib){$('keluar').click()}else openStaf()});
 $('tfrm').addEventListener('submit',async e=>{
   e.preventDefault();
   const l=$('pwLama').value,b=$('pwBaru').value,b2=$('pwBaru2').value;
   if(b!==b2){$('terr').textContent='Kata laluan baharu tidak sama.';return}
   if(b.length<6){$('terr').textContent='Kata laluan mesti sekurang-kurangnya 6 aksara.';return}
   $('terr').textContent='Menyimpan…';
-  try{const st=await call('tukarKataLaluan',sk,tok(sk),l,b);const s=sesi(sk);s.staf=st;setSesi(sk,s);openStaf(sk)}
-  catch(err){if(!sesiRalat(err)||String(err.message).startsWith('WAJIB'))$('terr').textContent=err.message.replace(/^WAJIB_TUKAR:\s*/,'')}
+  try{const st=await call('tukarKataLaluan',tok(),l,b);setSesi({...S,staf:st});openStaf()}
+  catch(err){if(!sesiRalat(err))$('terr').textContent=err.message}
 });
-/* ---- Urus staf (admin) ---- */
+/* ---- Pengguna (admin sahaja) ---- */
 const urusShow=on=>{$('urus').classList.toggle('hide',!on);$('urusBtn').setAttribute('aria-expanded',on)};
 $('urusBtn').addEventListener('click',async()=>{
   if(!$('urus').classList.contains('hide')){urusShow(false);return}
   urusShow(true);$('ulist').innerHTML='<div class="empty">Memuatkan…</div>';
-  try{staf=await call('senaraiStaf',sk,tok(sk));drawStaf()}catch(e){if(!sesiRalat(e))$('ulist').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+  try{staf=await call('senaraiPengguna',tok());drawStaf()}catch(e){if(!sesiRalat(e))$('ulist').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+  if(!dir)call('direktori',tok()).then(d=>{dir=d}).catch(()=>{});
 });
-$('uq').addEventListener('input',drawStaf);$('uAkses').addEventListener('change',drawStaf);
+const idN=v=>String(v||'').trim().toUpperCase().replace(/^0+(?=.)/,'');
 function drawStaf(){
-  const q=$('uq').value.trim().toLowerCase(),hanya=$('uAkses').checked;
-  const l=staf.filter(s=>(!hanya||s.peranan)&&(!q||(s.nama+' '+s.id+' '+s.jawatan).toLowerCase().includes(q)))
-    .sort((a,b)=>(b.peranan?1:0)-(a.peranan?1:0)||a.nama.localeCompare(b.nama));
-  if(!l.length){$('ulist').innerHTML='<div class="empty">Tiada staf sepadan.</div>';return}
+  const l=[...staf].sort((a,b)=>(a.admin?0:1)-(b.admin?0:1)||a.kumpulan.localeCompare(b.kumpulan)||a.nama.localeCompare(b.nama));
+  if(!l.length){$('ulist').innerHTML='<div class="empty">Belum ada pengguna berdaftar.</div>';return}
   $('ulist').innerHTML=l.map(s=>`<div class="item" data-u="${esc(s.id)}" style="padding:10px 12px">
-    <div class="top"><b>${esc(s.nama)}</b><span class="meta">${esc(s.id)}${s.jawatan?' · '+esc(s.jawatan):''}</span>${s.peranan?`<span class="pill s-Baru">${esc(s.peranan)}</span>`:''}${s.peranan&&s.wajibTukar?'<span class="pill pri-Rendah">Belum tukar kata laluan</span>':''}</div>
+    <div class="top"><b>${esc(s.nama)}</b><span class="meta">${esc(s.id)}${s.jawatan?' · '+esc(s.jawatan):''}</span>${s.wajibTukar?'<span class="pill pri-Rendah">Belum tukar kata laluan</span>':''}</div>
     <div class="act" style="margin-top:8px">
-      <select data-per aria-label="Peranan"><option value="" ${!s.peranan?'selected':''}>Tiada akses</option><option ${s.peranan==='Staf'?'selected':''}>Staf</option><option ${s.peranan==='Admin'?'selected':''}>Admin</option></select>
+      <select data-kum aria-label="Kumpulan"><option value="ICT" ${!s.admin&&s.kumpulan==='ICT'?'selected':''}>ICT</option><option value="Teknikal" ${!s.admin&&s.kumpulan==='Teknikal'?'selected':''}>Teknikal</option><option value="Admin" ${s.admin?'selected':''}>Admin (semua)</option></select>
       <input data-emel type="text" value="${esc(s.emel)}" placeholder="emel" aria-label="Emel" style="flex:1 1 200px;min-height:40px;padding:6px 10px">
       <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-em ${s.terimaEmail?'checked':''}> Terima email</label>
       <button class="btn sm" type="button" data-usave>Simpan</button>
       <button class="btn ghost sm" type="button" data-ureset title="Kata laluan kembali kepada No gaji">Reset kata laluan</button>
+      ${s.id===S.staf.id?'':'<button class="btn ghost sm" type="button" data-ubuang>Buang</button>'}
       <span class="note" data-umsg></span></div></div>`).join('');
 }
 $('ulist').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-usave],[data-ureset]');if(!b)return;
+  const b=e.target.closest('[data-usave],[data-ureset],[data-ubuang]');if(!b)return;
   const box=b.closest('[data-u]');const s=staf.find(x=>x.id===box.dataset.u);if(!s)return;
-  const reset=b.hasAttribute('data-ureset');
-  const d={id:s.id,nama:s.nama,jawatan:s.jawatan,emel:box.querySelector('[data-emel]').value.trim(),peranan:box.querySelector('[data-per]').value,terimaEmail:box.querySelector('[data-em]').checked,resetKataLaluan:reset};
-  const m=box.querySelector('[data-umsg]');m.textContent='Menyimpan…';b.disabled=true;
-  try{staf=await call('simpanStaf',sk,tok(sk),d);drawStaf();const nb=document.querySelector(`[data-u="${CSS.escape(s.id)}"] [data-umsg]`);if(nb)nb.textContent=reset?'Kata laluan direset kepada No gaji.':'Disimpan.'}
-  catch(err){if(!sesiRalat(err)){m.textContent=err.message;b.disabled=false}}
+  const reset=b.hasAttribute('data-ureset'),buang=b.hasAttribute('data-ubuang');
+  const m=box.querySelector('[data-umsg]');
+  if(buang&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Pasti buang?';m.textContent='';return}
+  m.textContent='Menyimpan…';b.disabled=true;
+  try{
+    if(buang)staf=await call('buangPengguna',tok(),s.id);
+    else{const kv=box.querySelector('[data-kum]').value;
+      staf=await call('simpanPengguna',tok(),{id:s.id,nama:s.nama,jawatan:s.jawatan,emel:box.querySelector('[data-emel]').value.trim(),kumpulan:kv==='Admin'?'Semua':kv,peranan:kv==='Admin'?'Admin':'Staf',terimaEmail:box.querySelector('[data-em]').checked,resetKataLaluan:reset})}
+    drawStaf();const nb=document.querySelector(`[data-u="${CSS.escape(s.id)}"] [data-umsg]`);if(nb)nb.textContent=reset?'Kata laluan direset kepada No gaji.':'Disimpan.';
+  }catch(err){if(!sesiRalat(err)){m.textContent=err.message;b.disabled=false}}
+});
+/* Daftar: auto-isi dari senarai staf sistem lama */
+$('nId').addEventListener('input',()=>{
+  const v=idN($('nId').value);const r=staf.find(x=>idN(x.id)===v);
+  if(r){$('nMsg').textContent=r.nama+' sudah berdaftar.';return}
+  const s=(dir||[]).find(x=>idN(x.id)===v);
+  if(s){$('nNama').value=s.nama;$('nJaw').value=s.jawatan||'';$('nEmel').value=s.emel||'';$('nMsg').textContent='Dijumpai dalam senarai staf.'}
+  else $('nMsg').textContent='';
 });
 $('nSimpan').addEventListener('click',async()=>{
-  const d={id:$('nId').value.trim(),nama:$('nNama').value.trim(),jawatan:$('nJaw').value.trim(),emel:$('nEmel').value.trim(),peranan:$('nPer').value,terimaEmail:$('nEm').checked};
-  if(!d.id||!d.nama){$('nMsg').textContent='Isi ID staf dan nama.';return}
-  if(staf.some(s=>s.id.replace(/^0+/,'')===d.id.replace(/^0+/,''))){$('nMsg').textContent='ID ini sudah ada dalam senarai di atas.';return}
-  $('nMsg').textContent='Menyimpan…';
-  try{staf=await call('simpanStaf',sk,tok(sk),d);drawStaf();['nId','nNama','nJaw','nEmel'].forEach(x=>$(x).value='');$('nEm').checked=false;$('nMsg').textContent='Ditambah.'}
+  const adm=$('nPer').value==='Admin';
+  const d={id:$('nId').value.trim(),nama:$('nNama').value.trim(),jawatan:$('nJaw').value.trim(),emel:$('nEmel').value.trim(),kumpulan:adm?'Semua':$('nKum').value,peranan:adm?'Admin':'Staf',terimaEmail:$('nEm').checked,baru:true};
+  if(!d.id||!d.nama){$('nMsg').textContent='Isi No gaji dan nama.';return}
+  $('nMsg').textContent='Mendaftar…';$('nSimpan').disabled=true;
+  try{staf=await call('simpanPengguna',tok(),d);drawStaf();['nId','nNama','nJaw','nEmel'].forEach(x=>$(x).value='');$('nEm').checked=false;$('nMsg').textContent=`${d.nama} didaftar. Kata laluan pertama = No gaji.`}
   catch(err){if(!sesiRalat(err))$('nMsg').textContent=err.message}
+  $('nSimpan').disabled=false;
 });
 $('muat').addEventListener('click',()=>reload());$('q').addEventListener('input',draw);$('fsub').addEventListener('change',draw);
 $('stats').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){fs=b.dataset.f;draw()}});
@@ -423,10 +437,11 @@ $('list').addEventListener('click',async e=>{
 
 /* ---- Navigasi ---- */
 function route(){
-  const h=location.hash.slice(1);const v=['aduan','semak','staf-ict','staf-teknikal'].includes(h)?h:'aduan';
+  const h=location.hash.slice(1);
+  const v=['aduan','semak'].includes(h)?h:h.startsWith('staf')?'staf':'aduan';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
-  $('v-aduan').classList.toggle('hide',v!=='aduan');$('v-semak').classList.toggle('hide',v!=='semak');$('v-staf').classList.toggle('hide',!v.startsWith('staf'));
-  if(v==='staf-ict')openStaf('ict');else if(v==='staf-teknikal')openStaf('tek');else if(unsub){unsub();unsub=null}
+  $('v-aduan').classList.toggle('hide',v!=='aduan');$('v-semak').classList.toggle('hide',v!=='semak');$('v-staf').classList.toggle('hide',v!=='staf');
+  if(v==='staf')openStaf(h==='staf-ict'?'ict':h==='staf-teknikal'?'tek':null);else if(unsub){unsub();unsub=null}
 }
 addEventListener('hashchange',route);
 /* Panaskan pelayan Apps Script awal-awal supaya log masuk/hantar aduan lebih laju */
