@@ -421,9 +421,9 @@ const call=async(fn,...a)=>{
 };
 /* Senarai jabatan / unit (diurus admin dalam tab Pengguna) */
 let JAB=['Pentadbiran','Unit Kaunseling','Jabatan Sains','Jabatan Bahasa','Jabatan Matematik','Jabatan Sains Sosial','Unit Asrama','PSP'];
-try{const j=JSON.parse(localStorage.getItem('jabatan')||'null');if(Array.isArray(j)&&j.length)JAB=j}catch(e){}
+try{const j=JSON.parse(localStorage.getItem('jabatan2')||'null');if(Array.isArray(j)&&j.length)JAB=j}catch(e){}
 function isiJab(){const v=$('jab').value;$('jab').innerHTML='<option value="">Pilih jabatan / unit</option>'+[...JAB,'Lain-lain'].map(x=>`<option>${esc(x)}</option>`).join('');if([...JAB,'Lain-lain'].includes(v))$('jab').value=v}
-async function muatJab(){try{const l=await call('senaraiJabatan');if(Array.isArray(l)&&l.length){JAB=l;try{localStorage.setItem('jabatan',JSON.stringify(l))}catch(e){}isiJab()}}catch(e){}}
+async function muatJab(){try{const l=await call('senaraiJabatan');if(Array.isArray(l)&&l.length){JAB=l;try{localStorage.setItem('jabatan2',JSON.stringify(l))}catch(e){}isiJab()}}catch(e){}}
 $('jab').addEventListener('change',()=>{const o=$('jab').value==='Lain-lain';$('jabLain').classList.toggle('hide',!o);if(o)$('jabLain').focus()});
 isiJab();muatJab();
 const store={
@@ -594,7 +594,7 @@ $('bukaDaftar').addEventListener('click',()=>{['cari','nId','nNama','nJaw','nEme
 $('jabSimpan').addEventListener('click',async()=>{
   const l=$('jabList').value.split('\n').map(x=>x.trim()).filter(Boolean);
   $('jabSimpan').disabled=true;$('jabMsg').textContent='Menyimpan…';
-  try{JAB=await call('simpanJabatan',tok(),l);try{localStorage.setItem('jabatan',JSON.stringify(JAB))}catch(e){}isiJab();$('jabList').value=JAB.join('\n');$('jabMsg').textContent='Disimpan.'}
+  try{JAB=await call('simpanJabatan',tok(),l);try{localStorage.setItem('jabatan2',JSON.stringify(JAB))}catch(e){}isiJab();$('jabList').value=JAB.join('\n');$('jabMsg').textContent='Disimpan.'}
   catch(e){if(!sesiRalat(e))$('jabMsg').textContent=e.message}
   $('jabSimpan').disabled=false;
 });
