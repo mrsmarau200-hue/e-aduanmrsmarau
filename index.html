@@ -91,6 +91,35 @@ textarea{min-height:110px;resize:vertical}
 .hide{display:none!important}
 @media(max-width:600px){.cats,.row2{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}label.cat{padding:16px;display:flex;gap:14px;align-items:center}label.cat .ic{margin:0;flex:none}}
 @media(prefers-reduced-motion:reduce){label.cat{transition:none}}
+/* ===== Laman awam ===== */
+body:not(.dm){background:light-dark(#f3f5f9,#0c1015)}
+body:not(.dm)>header{background:#1b2a4a;border:0;color:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px rgba(16,24,40,.15)}
+body:not(.dm)>header .brand small{color:#f2b705}
+body:not(.dm)>header nav a{color:#c9d3e6}
+body:not(.dm)>header nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+body:not(.dm)>header nav a.on{background:#f2b705;color:#1b2a4a}
+nav{flex-wrap:wrap}
+.hero{margin:calc(-1*clamp(24px,4vw,48px)) calc(50% - 50vw) 0;background:linear-gradient(135deg,#1b2a4a 0%,#25407a 60%,#2346d8 100%);color:#fff;padding:clamp(28px,5vw,56px) 16px clamp(70px,9vw,100px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(242,183,5,.35),transparent 70%)}
+.hin{max-width:680px;margin:0 auto;position:relative;z-index:1}
+.hero h1{color:#fff;margin:6px 0 8px}.hero p{color:#d6def0;margin:0;font-size:17px}
+.kick{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#f2b705}
+.chips{list-style:none;counter-reset:c;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:18px 0 0}
+.chips li{counter-increment:c;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px 6px 6px;font-size:14px;font-weight:600}
+.chips li::before{content:counter(c);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#f2b705;color:#1b2a4a;font-weight:800;margin-right:8px;font-size:12px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 30px rgba(16,24,40,.08);margin-top:-56px;position:relative;z-index:2}
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.step .sn{flex:none;width:32px;height:32px;border-radius:50%;background:#1b2a4a;color:#f2b705;display:grid;place-items:center;font-weight:800}
+.step h2{margin:2px 0 0;font-size:18px}.step p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.sep{border:0;border-top:1px solid var(--line);margin:22px 0}
+.upl{flex-direction:column;gap:6px;padding:22px;background:var(--card);text-align:center}
+.upl b{display:block;color:var(--ink)}.upl small{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.btn.big{width:100%;min-height:56px;font-size:17px;border-radius:14px;background:#1b2a4a;color:#fff;margin-top:6px}
+.btn.big:hover{background:#25407a}
+.okic{width:72px;height:72px;border-radius:50%;background:light-dark(#e3f6ea,#123323);color:var(--ok);display:grid;place-items:center;margin:0 auto 12px}
+#ok.card{margin-top:-56px}
+#v-semak .card{padding-bottom:clamp(18px,4vw,32px)}
+@media(max-width:600px){.chips li{font-size:13px}.hero{padding-left:22px;padding-right:22px}}
 .sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .upl{display:flex;gap:10px;align-items:center;justify-content:center;border:1.5px dashed var(--line);border-radius:12px;padding:14px;cursor:pointer;color:var(--mut);font-weight:600;font-size:15px;min-height:56px}
 .upl:hover{border-color:var(--ink);color:var(--ink)}
@@ -200,10 +229,15 @@ body.dm .stat{border-radius:14px}
   
 
   <section id="v-aduan" class="narrow">
-    <form id="frm" novalidate>
+    <div class="hero"><div class="hin">
+      <span class="kick">MRSM Arau · Sistem Aduan Kerosakan</span>
       <h1>Laporkan kerosakan</h1>
-      <p class="lead">Pilih kategori, jenis kerosakan, dan beritahu lokasinya. Anda akan terima nombor tiket untuk menyemak status.</p>
-      <div class="lbl">Kategori <span class="req">*</span></div>
+      <p>Isi borang dalam 3 langkah mudah. Anda akan terima nombor tiket untuk menyemak status aduan.</p>
+      <ol class="chips"><li>Pilih kategori</li><li>Isi butiran</li><li>Hantar &amp; dapat tiket</li></ol>
+    </div></div>
+    <form id="frm" class="card" novalidate>
+      <div class="step"><span class="sn">1</span><div><h2>Kategori kerosakan</h2><p>Pilih ICT atau Teknikal, kemudian jenis kerosakan.</p></div></div>
+      <div class="lbl sr">Kategori</div>
       <div class="cats" role="radiogroup">
         <label class="cat ict"><input type="radio" name="kat" value="ict">
           <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
@@ -216,6 +250,8 @@ body.dm .stat{border-radius:14px}
         <div class="lbl">Jenis kerosakan <span class="req">*</span></div>
         <div id="sub" class="sub"></div>
       </div>
+      <hr class="sep">
+      <div class="step"><span class="sn">2</span><div><h2>Butiran aduan</h2><p>Maklumat pengadu dan lokasi kerosakan.</p></div></div>
       <div class="row2">
         <div class="f"><label for="nama">Nama pengadu <span class="req">*</span></label><input id="nama" type="text" autocomplete="name"></div>
         <div class="f"><label for="tel">No. telefon <span class="req">*</span></label><input id="tel" type="tel" autocomplete="tel" inputmode="tel"></div>
@@ -225,15 +261,18 @@ body.dm .stat{border-radius:14px}
         <div class="f"><label for="lok">Lokasi kerosakan <span class="req">*</span></label><input id="lok" type="text" placeholder="Cth: Blok B, Aras 2, Bilik 204"></div>
       </div>
       <div class="f"><label for="ket">Keterangan kerosakan <span class="req">*</span></label><textarea id="ket" placeholder="Terangkan apa yang berlaku"></textarea></div>
+      <hr class="sep">
+      <div class="step"><span class="sn">3</span><div><h2>Gambar &amp; keutamaan</h2><p>Gambar tidak wajib, tetapi membantu juruteknik.</p></div></div>
       <div class="f"><label for="gbr">Gambar kerosakan <span class="note" style="font-weight:600">(pilihan, maksimum 3)</span></label>
-        <label class="upl" for="gbr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg><span>Ambil gambar atau pilih dari galeri</span></label>
+        <label class="upl" for="gbr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg><span><b>Ambil gambar atau pilih dari galeri</b><small>JPG / PNG, maksimum 3 gambar</small></span></label>
         <input id="gbr" type="file" accept="image/*" multiple class="sr">
         <div id="gbrPrev" class="thumbs"></div></div>
       <div class="f"><label for="pri">Tahap keutamaan</label><select id="pri"><option>Rendah</option><option selected>Sederhana</option><option>Tinggi</option></select></div>
       <div id="ferr" class="err" role="alert"></div>
-      <button class="btn" id="hantar" type="submit">Hantar aduan</button>
+      <button class="btn big" id="hantar" type="submit">Hantar aduan</button>
     </form>
-    <div id="ok" class="done hide">
+    <div id="ok" class="done card hide">
+      <div class="okic"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
       <h1>Aduan diterima</h1>
       <p class="lead" style="margin:0">Simpan nombor tiket ini untuk menyemak status aduan anda.</p>
       <div class="tix" id="okNo"></div>
@@ -243,10 +282,12 @@ body.dm .stat{border-radius:14px}
   </section>
 
   <section id="v-semak" class="narrow hide">
-    <h1>Semak status aduan</h1>
-    <p class="lead">Masukkan nombor tiket yang anda terima, contohnya ICT/2026/001 atau TEK/2026/001.</p>
+    <div class="hero"><div class="hin"><span class="kick">MRSM Arau · Sistem Aduan Kerosakan</span><h1>Semak status aduan</h1>
+    <p>Masukkan nombor tiket yang anda terima, contohnya ICT/2026/001 atau TEK/2026/001.</p></div></div>
+    <div class="card">
     <form id="sfrm" class="tools" novalidate><input id="sno" type="text" placeholder="ICT/2026/001" autocapitalize="characters" aria-label="Nombor tiket"><button class="btn" type="submit">Semak</button></form>
     <div id="sres"></div>
+    </div>
   </section>
 
   <section id="v-staf" class="hide">
