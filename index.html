@@ -90,11 +90,47 @@ textarea{min-height:110px;resize:vertical}
 .hide{display:none!important}
 @media(max-width:600px){.cats,.row2{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}label.cat{padding:16px;display:flex;gap:14px;align-items:center}label.cat .ic{margin:0;flex:none}}
 @media(prefers-reduced-motion:reduce){label.cat{transition:none}}
+.brand img{height:40px;width:auto;flex:none}
+.brand small{display:block;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}
+.dhead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:end;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.vtabs{display:flex;gap:4px;margin:18px 0 4px;border-bottom:1px solid var(--line)}
+.vtabs button{font:inherit;font-weight:700;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);padding:10px 14px;cursor:pointer;min-height:44px}
+.vtabs button.on{color:var(--ink);border-bottom-color:var(--k)}
+.lf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.lf label{font-weight:700;font-size:14px;display:block;margin-bottom:4px}
+input[type=date]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+#lap{border:1.5px solid var(--line);border-radius:14px;padding:22px;background:var(--bg)}
+.lhead{display:flex;gap:16px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:14px}
+.lhead img{height:64px;width:auto}
+.lhead h2{margin:0;font-size:20px}.lhead p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+.lsum{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0}
+.lsum div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.lsum b{display:block;font-size:22px}.lsum span{font-size:12px;color:var(--mut);font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+.tbl th{background:var(--card);font-weight:700}
+.twrap{overflow-x:auto}
+dialog{border:0;border-radius:18px;padding:24px;width:min(640px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(16,20,24,.5)}
+#ulist .item{border-radius:12px}
+.lfoot{margin-top:18px;font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:700px){.lf{grid-template-columns:repeat(2,minmax(0,1fr))}.lsum{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{
+  @page{size:A4 landscape;margin:12mm}
+  :root{color-scheme:light}
+  body{background:#fff;color:#000;font-size:12px}
+  header,#v-aduan,#v-semak,#lock,#tukar,.dhead,.vtabs,#vPengguna,dialog,#vSenarai,.lf,.lact{display:none!important}
+  main{padding:0;max-width:none}
+  #vLaporan{display:block!important}
+  #lap{border:0;padding:0}
+  .twrap{overflow:visible}
+  .tbl{font-size:10.5px}.tbl th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tbl tr{break-inside:avoid}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101418"/><path d="M9 11h14M9 16h10M9 21h7" stroke="#ffd84a" stroke-width="2.6" stroke-linecap="round"/></svg>Aduan Kerosakan</div>
+  <div class="brand"><img src="logo.png" alt="Logo MRSM" onload="var s=document.getElementById('logoSvg');if(s)s.remove()" onerror="this.remove()"><svg id="logoSvg" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101418"/><path d="M9 11h14M9 16h10M9 21h7" stroke="#ffd84a" stroke-width="2.6" stroke-linecap="round"/></svg><div><small>MRSM Arau</small>Sistem Aduan Kerosakan</div></div>
   <nav aria-label="Menu utama">
     <a href="#aduan" data-v="aduan">Buat aduan</a>
     <a href="#semak" data-v="semak">Semak status</a>
@@ -175,15 +211,38 @@ textarea{min-height:110px;resize:vertical}
       <div id="terr" class="err" role="alert" style="margin-top:10px"></div>
     </div>
     <div id="dash" class="hide">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end">
+      <div class="dhead">
         <div><div class="act hide" id="unitSw" role="tablist" style="margin-bottom:10px"><button class="btn sm" type="button" data-unit="ict">Aduan ICT</button><button class="btn ghost sm" type="button" data-unit="tek">Aduan Teknikal</button></div><h1 id="dT"></h1><p class="lead" style="margin:0" id="dSub"></p></div>
-        <div class="act"><button class="btn ghost sm hide" id="urusBtn" type="button" aria-expanded="false">Pengguna</button><button class="btn ghost sm" id="pwBtn" type="button">Tukar kata laluan</button><button class="btn ghost sm" id="muat" type="button">Muat semula</button><button class="btn ghost sm" id="keluar" type="button">Log keluar</button></div>
+        <div class="act"><button class="btn ghost sm" id="pwBtn" type="button">Tukar kata laluan</button><button class="btn ghost sm" id="keluar" type="button">Log keluar</button></div>
       </div>
-      <div id="urus" class="item hide" style="margin-top:14px">
-        <h2 style="margin:0 0 4px;font-size:18px">Pengguna berdaftar</h2>
+      <div class="vtabs" role="tablist"><button type="button" class="on" data-vt="vSenarai">Senarai aduan</button><button type="button" data-vt="vLaporan">Laporan</button><button type="button" data-vt="vPengguna" id="tabPengguna" class="hide">Pengguna</button></div>
+      <div id="vSenarai">
+      <div class="stats" id="stats"></div>
+      <div class="tools">
+        <input id="q" type="text" placeholder="Cari tiket, nama, lokasi…" aria-label="Cari">
+        <select id="fsub" aria-label="Tapis jenis"></select>
+        <button class="btn ghost sm" id="muat" type="button">Muat semula</button>
+      </div>
+      <div class="list" id="list"></div>
+      </div>
+      <div id="vLaporan" class="hide">
+        <div class="lf">
+          <div><label for="lDari">Dari tarikh</label><input id="lDari" type="date"></div>
+          <div><label for="lHingga">Hingga tarikh</label><input id="lHingga" type="date"></div>
+          <div><label for="lStatus">Status</label><select id="lStatus"><option value="">Semua status</option><option>Baru</option><option>Dalam Tindakan</option><option>Selesai</option></select></div>
+          <div><label for="lJenis">Jenis kerosakan</label><select id="lJenis"></select></div>
+        </div>
+        <div class="act lact" style="margin-bottom:14px"><button class="btn sm" id="lCetak" type="button">Cetak / Simpan PDF</button><button class="btn ghost sm" id="lExcel" type="button">Muat turun Excel</button><span class="note">Pilih "Save as PDF" dalam tetingkap cetak untuk simpan PDF.</span></div>
+        <div id="lap"></div>
+      </div>
+      <div id="vPengguna" class="hide">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin:16px 0 6px"><h2 style="margin:0;font-size:20px">Pengguna berdaftar</h2><button class="btn sm" id="bukaDaftar" type="button">+ Daftar pengguna</button></div>
         <p class="note" style="margin:0 0 12px">Staf ICT hanya nampak aduan ICT, staf Teknikal hanya aduan Teknikal. <b>Admin</b> nampak kedua-duanya dan boleh daftar pengguna. Tanda <b>Terima email</b> untuk PIC yang perlu dapat email setiap aduan baharu.</p>
         <div class="list" id="ulist"></div>
-        <h2 style="margin:20px 0 4px;font-size:18px">Daftar pengguna</h2>
+      </div>
+    </div>
+    <dialog id="dDaftar" aria-labelledby="dDaftarT">
+        <h2 id="dDaftarT" style="margin:0 0 4px;font-size:20px">Daftar pengguna</h2>
         <p class="note" style="margin:0 0 10px">Cari staf dengan No gaji atau nama, kemudian klik nama untuk isi borang. Kata laluan pertama = No gaji.</p>
         <div class="f" style="position:relative"><label for="cari">Cari staf</label><input id="cari" type="text" placeholder="Taip No gaji atau nama…" autocomplete="off">
           <div id="cariHasil" class="list" style="margin-top:6px;gap:6px"></div></div>
@@ -195,15 +254,8 @@ textarea{min-height:110px;resize:vertical}
           <div class="f"><label for="nJaw">Jawatan</label><input id="nJaw" type="text"></div>
           <div class="f"><label for="nEmel">Emel</label><input id="nEmel" type="text" inputmode="email" autocapitalize="off"></div>
         </div>
-        <div class="act"><select id="nKum" aria-label="Kumpulan"><option value="ICT">Kumpulan ICT</option><option value="Teknikal">Kumpulan Teknikal</option></select><select id="nPer" aria-label="Peranan"><option value="Staf">Staf</option><option value="Admin">Admin (semua)</option></select><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nEm"> Terima email</label><button class="btn sm" id="nSimpan" type="button">Daftar</button><span class="note" id="nMsg" role="status"></span></div>
-      </div>
-      <div class="stats" id="stats"></div>
-      <div class="tools">
-        <input id="q" type="text" placeholder="Cari tiket, nama, lokasi…" aria-label="Cari">
-        <select id="fsub" aria-label="Tapis jenis"></select>
-      </div>
-      <div class="list" id="list"></div>
-    </div>
+        <div class="act"><select id="nKum" aria-label="Kumpulan"><option value="ICT">Kumpulan ICT</option><option value="Teknikal">Kumpulan Teknikal</option></select><select id="nPer" aria-label="Peranan"><option value="Staf">Staf</option><option value="Admin">Admin (semua)</option></select><label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="nEm"> Terima email</label><button class="btn sm" id="nSimpan" type="button">Daftar</button><button class="btn ghost sm" id="tutupDaftar" type="button">Tutup</button><span class="note" id="nMsg" role="status"></span></div>
+    </dialog>
   </section>
 </main>
 <script>
@@ -318,9 +370,9 @@ function openStaf(pref){
   $('unitSw').querySelectorAll('[data-unit]').forEach(b=>{b.classList.toggle('ghost',b.dataset.unit!==k);b.setAttribute('aria-selected',b.dataset.unit===k)});
   $('dT').textContent='Aduan '+c.nama;
   $('dSub').textContent=`${S.staf.nama} · ${S.staf.admin?'Admin':'Staf '+c.nama}`;
-  $('urusBtn').classList.toggle('hide',!S.staf.admin);
+  $('tabPengguna').classList.toggle('hide',!S.staf.admin);if(!$('vPengguna').classList.contains('hide'))vt('vSenarai');
   $('fsub').innerHTML=['Semua jenis',...c.sub].map(s=>`<option>${esc(s)}</option>`).join('');
-  fs='Semua';rows=[];$('list').innerHTML='<div class="empty">Memuatkan aduan…</div>';unsub=store.watch(k,r=>{rows=r;draw()});
+  fs='Semua';rows=[];$('list').innerHTML='<div class="empty">Memuatkan aduan…</div>';unsub=store.watch(k,r=>{rows=r;draw();if(!$('vLaporan').classList.contains('hide'))drawLap()});
 }
 $('unitSw').addEventListener('click',e=>{const b=e.target.closest('[data-unit]');if(b)openStaf(b.dataset.unit)});
 $('pfrm').addEventListener('submit',e=>{
@@ -352,13 +404,20 @@ $('tfrm').addEventListener('submit',async e=>{
   catch(err){if(!sesiRalat(err))$('terr').textContent=err.message}
 });
 /* ---- Pengguna (admin sahaja) ---- */
-const urusShow=on=>{$('urus').classList.toggle('hide',!on);$('urusBtn').setAttribute('aria-expanded',on)};
-$('urusBtn').addEventListener('click',async()=>{
-  if(!$('urus').classList.contains('hide')){urusShow(false);return}
-  urusShow(true);$('ulist').innerHTML='<div class="empty">Memuatkan…</div>';
+function vt(id){
+  $('dash').querySelectorAll('.vtabs button').forEach(x=>x.classList.toggle('on',x.dataset.vt===id));
+  ['vSenarai','vLaporan','vPengguna'].forEach(v=>$(v).classList.toggle('hide',v!==id));
+  $('unitSw').classList.toggle('hide',id==='vPengguna'||!(S&&S.staf.unit.length>1));
+  if(id==='vLaporan')drawLap();if(id==='vPengguna')muatPengguna();
+}
+const urusShow=on=>{if(!on&&!$('vPengguna').classList.contains('hide'))vt('vSenarai')};
+$('bukaDaftar').addEventListener('click',()=>{['cari','nId','nNama','nJaw','nEmel'].forEach(x=>$(x).value='');$('cariHasil').innerHTML='';$('nMsg').textContent='';$('nEm').checked=false;$('dDaftar').showModal();$('cari').focus()});
+$('tutupDaftar').addEventListener('click',()=>$('dDaftar').close());
+async function muatPengguna(){
+  $('ulist').innerHTML='<div class="empty">Memuatkan…</div>';
   try{staf=await call('senaraiPengguna',tok());drawStaf()}catch(e){if(!sesiRalat(e))$('ulist').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
   if(!dir)call('direktori',tok()).then(d=>{dir=d;if($('cari').value)$('cari').dispatchEvent(new Event('input'))}).catch(()=>{});
-});
+}
 const idN=v=>String(v||'').trim().toUpperCase().replace(/^0+(?=.)/,'');
 function drawStaf(){
   const l=[...staf].sort((a,b)=>(a.admin?0:1)-(b.admin?0:1)||a.kumpulan.localeCompare(b.kumpulan)||a.nama.localeCompare(b.nama));
@@ -414,9 +473,48 @@ $('nSimpan').addEventListener('click',async()=>{
   const d={id:$('nId').value.trim(),nama:$('nNama').value.trim(),jawatan:$('nJaw').value.trim(),emel:$('nEmel').value.trim(),kumpulan:adm?'Semua':$('nKum').value,peranan:adm?'Admin':'Staf',terimaEmail:$('nEm').checked,baru:true};
   if(!d.id||!d.nama){$('nMsg').textContent='Isi No gaji dan nama.';return}
   $('nMsg').textContent='Mendaftar…';$('nSimpan').disabled=true;
-  try{staf=await call('simpanPengguna',tok(),d);drawStaf();['nId','nNama','nJaw','nEmel'].forEach(x=>$(x).value='');$('nEm').checked=false;$('nMsg').textContent=`${d.nama} didaftar. Kata laluan pertama = No gaji.`}
+  try{staf=await call('simpanPengguna',tok(),d);drawStaf();$('dDaftar').close();const nb=document.querySelector(`[data-u="${CSS.escape(d.id)}"] [data-umsg]`);if(nb)nb.textContent='Didaftar. Kata laluan pertama = No gaji.'}
   catch(err){if(!sesiRalat(err))$('nMsg').textContent=err.message}
   $('nSimpan').disabled=false;
+});
+/* ---- Laporan ---- */
+$('dash').querySelector('.vtabs').addEventListener('click',e=>{const b=e.target.closest('[data-vt]');if(b)vt(b.dataset.vt)});
+['lDari','lHingga','lStatus','lJenis'].forEach(id=>$(id).addEventListener('change',drawLap));
+const tglLocal=iso=>{const d=new Date(iso);return isNaN(d)?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const tgl=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('ms-MY',{day:'2-digit',month:'2-digit',year:'numeric'})};
+const selesaiPada=r=>{const s=(r.sejarah||[]).filter(x=>x.s==='Selesai').pop();return s?s.t:''};
+function lapRows(){
+  const d=$('lDari').value,hg=$('lHingga').value,st=$('lStatus').value,j=$('lJenis').selectedIndex>0?$('lJenis').value:'';
+  return rows.filter(r=>{const t=tglLocal(r.dicipta);return(!d||t>=d)&&(!hg||t<=hg)&&(!st||r.status===st)&&(!j||r.subkategori===j)})
+    .sort((a,b)=>String(a.dicipta).localeCompare(String(b.dicipta)));
+}
+function drawLap(){
+  if(!sk)return;const c=CAT[sk];
+  if($('lJenis').dataset.k!==sk){$('lJenis').innerHTML='<option value="">Semua jenis</option>'+c.sub.map(s=>`<option>${esc(s)}</option>`).join('');$('lJenis').dataset.k=sk}
+  const l=lapRows();const n=s=>l.filter(r=>r.status===s).length;
+  const sel=l.filter(r=>r.status==='Selesai'&&selesaiPada(r));
+  const purata=sel.length?(sel.reduce((a,r)=>a+(new Date(selesaiPada(r))-new Date(r.dicipta)),0)/sel.length/864e5):null;
+  const d=$('lDari').value,hg=$('lHingga').value;
+  const tempoh=d||hg?`${d?tgl(d):'awal'} hingga ${hg?tgl(hg):'kini'}`:'Semua tarikh';
+  const tapis=[tempoh,$('lStatus').value||'Semua status',$('lJenis').selectedIndex>0?$('lJenis').value:'Semua jenis'].join(' · ');
+  const byJ=c.sub.map(s=>[s,l.filter(r=>r.subkategori===s)]).filter(x=>x[1].length);
+  $('lap').innerHTML=`<div class="lhead"><img src="logo.png" alt="" onerror="this.remove()"><div><h2>LAPORAN ADUAN KEROSAKAN ${esc(c.nama.toUpperCase())}</h2><p>MRSM Arau · Sistem Aduan Kerosakan</p><p>${esc(tapis)}</p></div></div>
+  <div class="lsum"><div><b>${l.length}</b><span>Jumlah aduan</span></div><div><b>${n('Baru')}</b><span>Baru</span></div><div><b>${n('Dalam Tindakan')}</b><span>Dalam Tindakan</span></div><div><b>${n('Selesai')}</b><span>Selesai</span></div>
+  <div><b>${l.length?Math.round(n('Selesai')/l.length*100):0}%</b><span>Kadar selesai</span></div><div><b>${purata==null?'-':purata.toFixed(1)}</b><span>Purata hari selesai</span></div></div>
+  ${byJ.length?`<table class="tbl" style="max-width:640px"><thead><tr><th>Jenis kerosakan</th><th>Jumlah</th><th>Baru</th><th>Dalam Tindakan</th><th>Selesai</th></tr></thead><tbody>${byJ.map(([s,x])=>`<tr><td>${esc(s)}</td><td>${x.length}</td>${ST.map(t=>`<td>${x.filter(r=>r.status===t).length}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}
+  <h3 style="margin:18px 0 0;font-size:15px">Senarai aduan</h3>
+  ${l.length?`<div class="twrap"><table class="tbl"><thead><tr><th>Bil</th><th>No. tiket</th><th>Tarikh aduan</th><th>Jenis</th><th>Lokasi</th><th>Pengadu</th><th>Keterangan</th><th>Keutamaan</th><th>Status</th><th>Tarikh selesai</th><th>Catatan / sejarah</th></tr></thead><tbody>
+  ${l.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.tiket)}</b></td><td>${esc(fmt(r.dicipta))}</td><td>${esc(r.subkategori)}</td><td>${esc(r.lokasi)}</td><td>${esc(r.nama)}${r.jabatan?'<br>'+esc(r.jabatan):''}</td><td>${esc(r.keterangan)}</td><td>${esc(r.keutamaan)}</td><td>${esc(r.status)}</td><td>${esc(selesaiPada(r)?fmt(selesaiPada(r)):'-')}</td><td>${r.catatan?esc(r.catatan)+'<br>':''}<span style="color:var(--mut)">${(r.sejarah||[]).map(x=>esc(x.s+' '+tgl(x.t)+(x.o?' ('+x.o+')':''))).join(' → ')}</span></td></tr>`).join('')}
+  </tbody></table></div>`:'<div class="empty">Tiada aduan dalam tempoh/tapisan ini.</div>'}
+  <div class="lfoot"><span>Dijana oleh: ${esc(S&&S.staf.nama||'')}</span><span>Tarikh dijana: ${esc(fmt(new Date().toISOString()))}</span></div>`;
+}
+$('lCetak').addEventListener('click',()=>{drawLap();window.print()});
+$('lExcel').addEventListener('click',()=>{
+  const l=lapRows();const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const H=['Bil','No. tiket','Tarikh aduan','Jenis','Lokasi','Pengadu','Telefon','Jabatan','Keterangan','Keutamaan','Status','Tarikh selesai','Catatan staf','Sejarah'];
+  const csv=[H,...l.map((r,i)=>[i+1,r.tiket,fmt(r.dicipta),r.subkategori,r.lokasi,r.nama,r.tel,r.jabatan,r.keterangan,r.keutamaan,r.status,selesaiPada(r)?fmt(selesaiPada(r)):'',r.catatan,(r.sejarah||[]).map(x=>x.s+' '+fmt(x.t)+(x.o?' ('+x.o+')':'')).join(' -> ')])].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`Laporan-Aduan-${CAT[sk].nama}-${tglLocal(new Date().toISOString())}.csv`;document.body.appendChild(a);a.click();a.remove();
 });
 $('muat').addEventListener('click',()=>reload());$('q').addEventListener('input',draw);$('fsub').addEventListener('change',draw);
 $('stats').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){fs=b.dataset.f;draw()}});
