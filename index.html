@@ -324,8 +324,9 @@ $('pfrm').addEventListener('submit',e=>{
   e.preventDefault();
   const id=$('lid').value.trim(),pw=$('lpw').value,k=sk;
   if(!id||!pw){$('perr').textContent='Sila isi ID staf dan kata laluan.';return}
-  $('perr').textContent='Menyemak…';
-  call('loginStaf',k,id,pw).then(r=>{setSesi(k,r);openStaf(k)}).catch(err=>{$('perr').textContent=err.message});
+  const btn=$('pfrm').querySelector('button');btn.disabled=true;btn.textContent='Sedang log masuk…';$('perr').textContent='';
+  call('loginStaf',k,id,pw).then(r=>{setSesi(k,r);openStaf(k)}).catch(err=>{$('perr').textContent=err.message})
+    .finally(()=>{btn.disabled=false;btn.textContent='Log masuk'});
 });
 $('keluar').addEventListener('click',()=>{const t=tok(sk);setSesi(sk,null);call('logKeluar',t).catch(()=>{});openStaf(sk)});
 /* ---- Tukar kata laluan ---- */
@@ -428,6 +429,8 @@ function route(){
   if(v==='staf-ict')openStaf('ict');else if(v==='staf-teknikal')openStaf('tek');else if(unsub){unsub();unsub=null}
 }
 addEventListener('hashchange',route);
+/* Panaskan pelayan Apps Script awal-awal supaya log masuk/hantar aduan lebih laju */
+fetch(API_URL).catch(()=>{});
 route();
 
 }
