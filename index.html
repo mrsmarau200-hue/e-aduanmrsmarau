@@ -243,8 +243,8 @@ body.dm .stat{border-radius:14px}
 
   <section id="v-semak" class="narrow hide">
     <h1>Semak status aduan</h1>
-    <p class="lead">Masukkan nombor tiket yang anda terima, contohnya ICT-0001 atau TEK-0001.</p>
-    <form id="sfrm" class="tools" novalidate><input id="sno" type="text" placeholder="ICT-0001" autocapitalize="characters" aria-label="Nombor tiket"><button class="btn" type="submit">Semak</button></form>
+    <p class="lead">Masukkan nombor tiket yang anda terima, contohnya ICT/2026/001 atau TEK/2026/001.</p>
+    <form id="sfrm" class="tools" novalidate><input id="sno" type="text" placeholder="ICT/2026/001" autocapitalize="characters" aria-label="Nombor tiket"><button class="btn" type="submit">Semak</button></form>
     <div id="sres"></div>
   </section>
 
@@ -422,9 +422,9 @@ $('baru').addEventListener('click',()=>{gbrList=[];drawGbr();
 /* ---- Semak status ---- */
 $('sfrm').addEventListener('submit',async e=>{
   e.preventDefault();const no=$('sno').value.trim().toUpperCase().replace(/\s/g,'');
-  const m=no.match(/^(ICT|TEK)-?(\d{1,4})$/);
-  if(!m){$('sres').innerHTML='<div class="empty">Format nombor tiket tidak sah. Contoh: ICT-0001 atau TEK-0001.</div>';return}
-  const k=m[1]==='ICT'?'ict':'tek';const id=m[1]+'-'+pad(+m[2]);
+  const m=no.match(/^(ICT|TEK)[\/-]?(\d{4})[\/-]?(\d{1,4})$/);
+  if(!m){$('sres').innerHTML='<div class="empty">Format nombor tiket tidak sah. Contoh: ICT/2026/001 atau TEK/2026/001.</div>';return}
+  const k=m[1]==='ICT'?'ict':'tek';const id=m[1]+'/'+m[2]+'/'+String(+m[3]).padStart(3,'0');
   $('sres').innerHTML='<div class="empty">Mencari…</div>';
   let a=null;try{a=await store.find(k,id)}catch(err){$('sres').innerHTML='<div class="empty">Gagal menyemak. Cuba lagi.</div>';return}
   if(!a){$('sres').innerHTML=`<div class="empty">Tiket ${esc(id)} tidak dijumpai.</div>`;return}
