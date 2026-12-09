@@ -240,11 +240,12 @@ const store={
   watch(k,cb){
     let live=true;
     const load=()=>call('senaraiAduan',k,tok()).then(r=>{if(live)cb(r.map(x=>({...x,id:x.tiket})))}).catch(e=>{if(live&&!sesiRalat(e))$('list').innerHTML='<div class="empty">'+esc(e.message||'Gagal memuatkan data.')+'</div>'});
-    load();const t=setInterval(load,30000);reload=load;
+    if(awal&&awal.k===k){const r=awal.rows;awal=null;cb(r.map(x=>({...x,id:x.tiket})))}else load();
+    const t=setInterval(load,30000);reload=load;
     return()=>{live=false;clearInterval(t)};
   }
 };
-let reload=()=>{};
+let reload=()=>{},awal=null;
 /* ---- Borang aduan ---- */
 let kat=null,sub=null;
 document.querySelectorAll('input[name=kat]').forEach(r=>r.addEventListener('change',()=>{
@@ -325,7 +326,7 @@ $('pfrm').addEventListener('submit',e=>{
   const id=$('lid').value.trim(),pw=$('lpw').value;
   if(!id||!pw){$('perr').textContent='Sila isi ID staf dan kata laluan.';return}
   const btn=$('pfrm').querySelector('button');btn.disabled=true;btn.textContent='Sedang log masuk…';$('perr').textContent='';
-  call('loginStaf',id,pw).then(r=>{setSesi(r);openStaf()}).catch(err=>{$('perr').textContent=err.message})
+  call('loginStaf',id,pw).then(r=>{awal=r.aduan||null;delete r.aduan;setSesi(r);openStaf()}).catch(err=>{$('perr').textContent=err.message})
     .finally(()=>{btn.disabled=false;btn.textContent='Log masuk'});
 });
 $('keluar').addEventListener('click',()=>{const t=tok();setSesi(null);call('logKeluar',t).catch(()=>{});openStaf()});
