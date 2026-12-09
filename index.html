@@ -184,7 +184,9 @@ textarea{min-height:110px;resize:vertical}
         <p class="note" style="margin:0 0 12px">Staf ICT hanya nampak aduan ICT, staf Teknikal hanya aduan Teknikal. <b>Admin</b> nampak kedua-duanya dan boleh daftar pengguna. Tanda <b>Terima email</b> untuk PIC yang perlu dapat email setiap aduan baharu.</p>
         <div class="list" id="ulist"></div>
         <h2 style="margin:20px 0 4px;font-size:18px">Daftar pengguna</h2>
-        <p class="note" style="margin:0 0 10px">Taip No gaji. Nama, jawatan dan emel diisi sendiri jika ada dalam senarai staf. Kata laluan pertama = No gaji.</p>
+        <p class="note" style="margin:0 0 10px">Cari staf dengan No gaji atau nama, kemudian klik nama untuk isi borang. Kata laluan pertama = No gaji.</p>
+        <div class="f" style="position:relative"><label for="cari">Cari staf</label><input id="cari" type="text" placeholder="Taip No gaji atau nama…" autocomplete="off">
+          <div id="cariHasil" class="list" style="margin-top:6px;gap:6px"></div></div>
         <div class="row2">
           <div class="f"><label for="nId">ID staf (No gaji)</label><input id="nId" type="text" inputmode="numeric" autocomplete="off"></div>
           <div class="f"><label for="nNama">Nama</label><input id="nNama" type="text"></div>
@@ -355,7 +357,7 @@ $('urusBtn').addEventListener('click',async()=>{
   if(!$('urus').classList.contains('hide')){urusShow(false);return}
   urusShow(true);$('ulist').innerHTML='<div class="empty">Memuatkan…</div>';
   try{staf=await call('senaraiPengguna',tok());drawStaf()}catch(e){if(!sesiRalat(e))$('ulist').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
-  if(!dir)call('direktori',tok()).then(d=>{dir=d}).catch(()=>{});
+  if(!dir)call('direktori',tok()).then(d=>{dir=d;if($('cari').value)$('cari').dispatchEvent(new Event('input'))}).catch(()=>{});
 });
 const idN=v=>String(v||'').trim().toUpperCase().replace(/^0+(?=.)/,'');
 function drawStaf(){
@@ -386,7 +388,20 @@ $('ulist').addEventListener('click',async e=>{
     drawStaf();const nb=document.querySelector(`[data-u="${CSS.escape(s.id)}"] [data-umsg]`);if(nb)nb.textContent=reset?'Kata laluan direset kepada No gaji.':'Disimpan.';
   }catch(err){if(!sesiRalat(err)){m.textContent=err.message;b.disabled=false}}
 });
-/* Daftar: auto-isi dari senarai staf sistem lama */
+/* Daftar: cari staf (No gaji / nama) dari senarai staf sistem lama */
+function isiDaftar(s){$('nId').value=s.id;$('nNama').value=s.nama;$('nJaw').value=s.jawatan||'';$('nEmel').value=s.emel||'';
+  const r=staf.find(x=>idN(x.id)===idN(s.id));$('nMsg').textContent=r?r.nama+' sudah berdaftar.':'';}
+$('cari').addEventListener('input',()=>{
+  const q=$('cari').value.trim().toLowerCase();
+  if(!q){$('cariHasil').innerHTML='';return}
+  if(!dir){$('cariHasil').innerHTML='<div class="note">Memuatkan senarai staf…</div>';return}
+  const l=dir.filter(s=>s.id.toLowerCase().includes(q)||s.nama.toLowerCase().includes(q)).slice(0,8);
+  $('cariHasil').innerHTML=l.length?l.map(s=>{const r=staf.some(x=>idN(x.id)===idN(s.id));
+    return `<button type="button" class="stat" data-pilih="${esc(s.id)}" style="padding:8px 12px"><b style="font-size:15px;display:inline">${esc(s.nama)}</b> <span>${esc(s.id)} · ${esc(s.jawatan)}${r?' · sudah berdaftar':''}</span></button>`}).join('')
+    :'<div class="note">Tiada dalam senarai staf. Isi borang di bawah secara manual.</div>';
+});
+$('cariHasil').addEventListener('click',e=>{const b=e.target.closest('[data-pilih]');if(!b)return;const s=dir.find(x=>x.id===b.dataset.pilih);if(s){isiDaftar(s);$('cari').value='';$('cariHasil').innerHTML='';$('nKum').focus()}});
+
 $('nId').addEventListener('input',()=>{
   const v=idN($('nId').value);const r=staf.find(x=>idN(x.id)===v);
   if(r){$('nMsg').textContent=r.nama+' sudah berdaftar.';return}
