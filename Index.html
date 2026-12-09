@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistem Aduan Kerosakan</title>
+<meta name="claude:search" content="Sistem aduan kerosakan dalam Bahasa Melayu. Pengadu memilih kategori ICT atau Teknikal, memilih jenis kerosakan dan menghantar aduan dengan nombor tiket. Staf ICT dan staf Teknikal masing-masing ada papan pemuka sendiri untuk mengemas kini status Baru, Dalam Tindakan dan Selesai. Seperti sistem helpdesk atau tiket penyelenggaraan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jelas, mesra, seperti kaunter aduan pejabat yang cekap
+   IDEA: slip kerja penyelenggaraan, setiap aduan ialah tiket bernombor
+   PICTURE: borang itu sendiri; dua kad kategori besar (ICT biru, Teknikal oren) di atas
+   COLOUR and TYPE: putih, dakwat #101418, ICT biru #2346d8, Teknikal oren #e8611a, kuning #ffd84a hanya untuk nombor tiket; Manrope
+   LAYOUT: satu lajur tenang untuk borang; papan pemuka lebar dengan kiraan status di atas */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6570,#9aa5b1);--line:light-dark(#e3e7ec,#262d35);--card:light-dark(#f6f8fa,#171d23);--ict:#2346d8;--ictl:light-dark(#eaf0ff,#1a2347);--tek:#e8611a;--tekl:light-dark(#fff0e6,#3a2112);--y:#ffd84a;--ok:light-dark(#1d7a46,#4fd08a);--prog:light-dark(#9a6400,#ffc451)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header{border-bottom:1px solid var(--line);padding:14px max(5vw,16px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand svg{flex:none}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:10px 14px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:700;font-size:15px}
+nav a.on{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.cat:focus-within{outline:3px solid var(--ict);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 64px}
+.narrow{max-width:680px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:800}
+.lead{color:var(--mut);margin:0 0 28px}
+.banner{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mut);margin-bottom:20px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:22px}
+label.cat{position:relative;display:block;border:2px solid var(--line);border-radius:18px;padding:20px;cursor:pointer;transition:transform .15s,border-color .15s}
+label.cat input{position:absolute;opacity:0}
+label.cat .ic{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;margin-bottom:12px}
+label.cat b{display:block;font-size:22px}
+label.cat span{color:var(--mut);font-size:14px}
+label.cat.ict .ic{background:var(--ictl);color:var(--ict)}
+label.cat.tek .ic{background:var(--tekl);color:var(--tek)}
+label.cat.ict:has(input:checked){border-color:var(--ict);background:var(--ictl)}
+label.cat.tek:has(input:checked){border-color:var(--tek);background:var(--tekl)}
+label.cat:has(input:checked){transform:translateY(-2px)}
+.sub{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 22px}
+.sub label{cursor:pointer}
+.sub input{position:absolute;opacity:0}
+.sub span{display:inline-block;padding:10px 14px;border:1.5px solid var(--line);border-radius:999px;font-weight:600;font-size:15px;min-height:44px}
+.sub input:checked+span{background:var(--k,var(--ict));border-color:var(--k,var(--ict));color:#fff}
+.sub input:focus-visible+span{outline:3px solid var(--k);outline-offset:2px}
+.f{margin-bottom:16px}
+.f>label,.lbl{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+input[type=text],input[type=tel],input[type=password],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:46px}
+textarea{min-height:110px;resize:vertical}
+.req{color:var(--tek)}
+.btn{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:13px 22px;min-height:48px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{font-size:14px;padding:8px 14px;min-height:40px}
+.err{color:#d23b3b;font-weight:700;font-size:14px;min-height:20px}
+.done{text-align:center;padding:24px 0}
+.tix{display:inline-block;background:var(--y);color:#101418;font-weight:800;font-size:clamp(36px,8vw,56px);padding:6px 22px;border-radius:12px;letter-spacing:.02em;margin:12px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.stat{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;text-align:start;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.stat b{display:block;font-size:30px;line-height:1.1}
+.stat span{font-size:14px;color:var(--mut);font-weight:600}
+.stat.on{border-color:var(--k);box-shadow:inset 0 0 0 1px var(--k)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tools input{flex:1 1 220px}.tools select{flex:0 1 200px}
+.list{display:grid;gap:10px}
+.item{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.item .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.item .no{font-weight:800;font-size:18px;color:var(--k)}
+.item .what{font-weight:700}
+.item .meta{color:var(--mut);font-size:14px;margin-top:2px}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.s-Baru{background:var(--ictl);color:var(--ict)}
+.s-Dalam{background:light-dark(#fff4d6,#3a2e0c);color:var(--prog)}
+.s-Selesai{background:light-dark(#e3f6ea,#123323);color:var(--ok)}
+.pri-Tinggi{background:light-dark(#fde5e5,#3d1616);color:#d23b3b}
+.pri-Sederhana,.pri-Rendah{background:var(--card);color:var(--mut)}
+.item details{margin-top:10px}
+.item summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--mut);min-height:32px}
+.det{display:grid;gap:10px;margin-top:8px}
+.det p{margin:0;white-space:pre-wrap}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.act select{width:auto;flex:0 1 220px}
+.hist{font-size:13px;color:var(--mut);margin:0;padding-inline-start:18px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px;border:1.5px dashed var(--line);border-radius:14px}
+.lock{max-width:420px;margin:40px auto;text-align:center}
+.lock .ic{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;margin:0 auto 14px;background:var(--kl);color:var(--k)}
+.note{font-size:13px;color:var(--mut)}
+.hide{display:none!important}
+@media(max-width:600px){.cats,.row2{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}label.cat{padding:16px;display:flex;gap:14px;align-items:center}label.cat .ic{margin:0;flex:none}}
+@media(prefers-reduced-motion:reduce){label.cat{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#101418"/><path d="M9 11h14M9 16h10M9 21h7" stroke="#ffd84a" stroke-width="2.6" stroke-linecap="round"/></svg>Aduan Kerosakan</div>
+  <nav aria-label="Menu utama">
+    <a href="#aduan" data-v="aduan">Buat aduan</a>
+    <a href="#semak" data-v="semak">Semak status</a>
+    <a href="#staf-ict" data-v="staf-ict">Staf ICT</a>
+    <a href="#staf-teknikal" data-v="staf-teknikal">Staf Teknikal</a>
+  </nav>
+</header>
+<main>
+  
+
+  <section id="v-aduan" class="narrow">
+    <form id="frm" novalidate>
+      <h1>Laporkan kerosakan</h1>
+      <p class="lead">Pilih kategori, jenis kerosakan, dan beritahu lokasinya. Anda akan terima nombor tiket untuk menyemak status.</p>
+      <div class="lbl">Kategori <span class="req">*</span></div>
+      <div class="cats" role="radiogroup">
+        <label class="cat ict"><input type="radio" name="kat" value="ict">
+          <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+          <div><b>ICT</b><span>Komputer, pencetak, rangkaian, akaun</span></div></label>
+        <label class="cat tek"><input type="radio" name="kat" value="tek">
+          <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.6-.6-2.3z"/></svg></div>
+          <div><b>Teknikal</b><span>Elektrik, lampu, aircond, paip, bangunan</span></div></label>
+      </div>
+      <div id="subWrap" class="hide">
+        <div class="lbl">Jenis kerosakan <span class="req">*</span></div>
+        <div id="sub" class="sub"></div>
+      </div>
+      <div class="row2">
+        <div class="f"><label for="nama">Nama pengadu <span class="req">*</span></label><input id="nama" type="text" autocomplete="name"></div>
+        <div class="f"><label for="tel">No. telefon <span class="req">*</span></label><input id="tel" type="tel" autocomplete="tel" inputmode="tel"></div>
+      </div>
+      <div class="row2">
+        <div class="f"><label for="jab">Jabatan / unit</label><input id="jab" type="text"></div>
+        <div class="f"><label for="lok">Lokasi kerosakan <span class="req">*</span></label><input id="lok" type="text" placeholder="Cth: Blok B, Aras 2, Bilik 204"></div>
+      </div>
+      <div class="f"><label for="ket">Keterangan kerosakan <span class="req">*</span></label><textarea id="ket" placeholder="Terangkan apa yang berlaku"></textarea></div>
+      <div class="f"><label for="pri">Tahap keutamaan</label><select id="pri"><option>Rendah</option><option selected>Sederhana</option><option>Tinggi</option></select></div>
+      <div id="ferr" class="err" role="alert"></div>
+      <button class="btn" id="hantar" type="submit">Hantar aduan</button>
+    </form>
+    <div id="ok" class="done hide">
+      <h1>Aduan diterima</h1>
+      <p class="lead" style="margin:0">Simpan nombor tiket ini untuk menyemak status aduan anda.</p>
+      <div class="tix" id="okNo"></div>
+      <p id="okTxt" class="note"></p>
+      <div class="act" style="justify-content:center;margin-top:16px"><button class="btn" id="copyNo" type="button">Salin nombor tiket</button><button class="btn ghost" id="baru" type="button">Buat aduan lain</button></div>
+    </div>
+  </section>
+
+  <section id="v-semak" class="narrow hide">
+    <h1>Semak status aduan</h1>
+    <p class="lead">Masukkan nombor tiket yang anda terima, contohnya ICT-0001 atau TEK-0001.</p>
+    <form id="sfrm" class="tools" novalidate><input id="sno" type="text" placeholder="ICT-0001" autocapitalize="characters" aria-label="Nombor tiket"><button class="btn" type="submit">Semak</button></form>
+    <div id="sres"></div>
+  </section>
+
+  <section id="v-staf" class="hide">
+    <div id="lock" class="lock">
+      <div class="ic" id="lockIc"></div>
+      <h1 id="lockT"></h1>
+      <p class="lead">Masukkan PIN staf untuk membuka papan pemuka.</p>
+      <form id="pfrm" class="tools" novalidate><input id="pin" type="password" inputmode="numeric" aria-label="PIN staf"><button class="btn" type="submit">Masuk</button></form>
+      <div id="perr" class="err"></div>
+      <p class="note">PIN ditetapkan oleh pentadbir sistem.</p>
+    </div>
+    <div id="dash" class="hide">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end">
+        <div><h1 id="dT"></h1><p class="lead" style="margin:0" id="dSub"></p></div>
+        <div class="act"><button class="btn ghost sm" id="muat" type="button">Muat semula</button><button class="btn ghost sm" id="keluar" type="button">Log keluar</button></div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="tools">
+        <input id="q" type="text" placeholder="Cari tiket, nama, lokasi…" aria-label="Cari">
+        <select id="fsub" aria-label="Tapis jenis"></select>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+  </section>
+</main>
+<script>
+{
+const CAT={
+  ict:{nama:'ICT',pre:'ICT',col:'aduan_ict',k:'var(--ict)',kl:'var(--ictl)',pin:'1111',
+    sub:['Komputer / Laptop','Pencetak','Rangkaian & WiFi','Perisian / Akaun','Projektor','Lain-lain']},
+  tek:{nama:'Teknikal',pre:'TEK',col:'aduan_teknikal',k:'var(--tek)',kl:'var(--tekl)',pin:'2222',
+    sub:['Elektrik (soket, suis, pendawaian)','Lampu','Penghawa dingin / Kipas','Paip & Tandas','Bangunan (bumbung, dinding, lantai, siling)','Pintu, Tingkap & Kunci','Perabot','Lain-lain']}
+};
+const ST=['Baru','Dalam Tindakan','Selesai'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=iso=>{try{return new Date(iso).toLocaleString('ms-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return iso}};
+const pad=n=>String(n).padStart(4,'0');
+
+/* ---- Storan: Google Apps Script (dua Google Sheet berasingan) ---- */
+const call=(fn,...a)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a));
+const store={
+  add:(k,o)=>call('hantarAduan',k,o),
+  find:(k,id)=>call('semakTiket',id),
+  upd:(k,id,p)=>call('kemaskiniAduan',k,pin(k),id,p.status,p.catatan),
+  watch(k,cb){
+    let live=true;
+    const load=()=>call('senaraiAduan',k,pin(k)).then(r=>{if(live)cb(r.map(x=>({...x,id:x.tiket})))}).catch(e=>{if(live)$('list').innerHTML='<div class="empty">Gagal memuatkan data. Cuba muat semula halaman.</div>'});
+    load();const t=setInterval(load,30000);reload=load;
+    return()=>{live=false;clearInterval(t)};
+  }
+};
+let reload=()=>{};
+/* ---- Borang aduan ---- */
+let kat=null,sub=null;
+document.querySelectorAll('input[name=kat]').forEach(r=>r.addEventListener('change',()=>{
+  kat=r.value;sub=null;const c=CAT[kat];
+  $('subWrap').classList.remove('hide');
+  $('sub').style.setProperty('--k',c.k);
+  $('sub').innerHTML=c.sub.map((s,i)=>`<label><input type="radio" name="sub" value="${i}"><span>${esc(s)}</span></label>`).join('');
+  $('sub').querySelectorAll('input').forEach(x=>x.addEventListener('change',()=>{sub=c.sub[+x.value]}));
+}));
+$('frm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const v={nama:$('nama').value.trim(),tel:$('tel').value.trim(),jabatan:$('jab').value.trim(),lokasi:$('lok').value.trim(),keterangan:$('ket').value.trim(),keutamaan:$('pri').value};
+  const miss=[];if(!kat)miss.push('kategori');if(kat&&!sub)miss.push('jenis kerosakan');if(!v.nama)miss.push('nama');if(!v.tel)miss.push('no. telefon');if(!v.lokasi)miss.push('lokasi');if(!v.keterangan)miss.push('keterangan');
+  if(miss.length){$('ferr').textContent='Sila lengkapkan: '+miss.join(', ')+'.';return}
+  $('ferr').textContent='';$('hantar').disabled=true;$('hantar').textContent='Menghantar…';
+    try{
+    const t=await store.add(kat,{...v,subkategori:sub});
+    $('okNo').textContent=t;$('okTxt').textContent=`${CAT[kat].nama} · ${sub} · ${v.lokasi}`;
+    $('frm').classList.add('hide');$('ok').classList.remove('hide');
+  }catch(err){$('ferr').textContent='Aduan gagal dihantar. Sila cuba lagi.'}
+  $('hantar').disabled=false;$('hantar').textContent='Hantar aduan';
+});
+$('copyNo').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('okNo').textContent);$('copyNo').textContent='Disalin'}catch(e){$('copyNo').textContent='Tidak dapat menyalin'}setTimeout(()=>$('copyNo').textContent='Salin nombor tiket',1600)});
+$('baru').addEventListener('click',()=>{
+  $('frm').reset();kat=sub=null;$('subWrap').classList.add('hide');$('ok').classList.add('hide');$('frm').classList.remove('hide');window.scrollTo(0,0);
+});
+
+/* ---- Semak status ---- */
+$('sfrm').addEventListener('submit',async e=>{
+  e.preventDefault();const no=$('sno').value.trim().toUpperCase().replace(/\s/g,'');
+  const m=no.match(/^(ICT|TEK)-?(\d{1,4})$/);
+  if(!m){$('sres').innerHTML='<div class="empty">Format nombor tiket tidak sah. Contoh: ICT-0001 atau TEK-0001.</div>';return}
+  const k=m[1]==='ICT'?'ict':'tek';const id=m[1]+'-'+pad(+m[2]);
+  $('sres').innerHTML='<div class="empty">Mencari…</div>';
+  let a=null;try{a=await store.find(k,id)}catch(err){$('sres').innerHTML='<div class="empty">Gagal menyemak. Cuba lagi.</div>';return}
+  if(!a){$('sres').innerHTML=`<div class="empty">Tiket ${esc(id)} tidak dijumpai.</div>`;return}
+  const h=(a.sejarah||[]).map(x=>`<li>${esc(x.s)} · ${esc(fmt(x.t))}</li>`).join('');
+  $('sres').innerHTML=`<div class="item" style="--k:${CAT[k].k}"><div class="top"><span class="no">${esc(a.tiket)}</span><span class="pill s-${esc(String(a.status).split(' ')[0])}">${esc(a.status)}</span></div>
+  <div class="what">${esc(a.subkategori)}</div><div class="meta">${esc(a.lokasi)} · dihantar ${esc(fmt(a.dicipta))}</div>
+  ${a.catatan?`<p style="margin:10px 0 0"><b>Catatan staf:</b> ${esc(a.catatan)}</p>`:''}<ul class="hist" style="margin-top:10px">${h}</ul></div>`;
+});
+
+/* ---- Papan pemuka staf ---- */
+let sk=null,rows=[],unsub=null,fs='Semua';
+const pins={};
+const pin=k=>{if(pins[k])return pins[k];try{return sessionStorage.getItem('staf:'+k)||''}catch(e){return ''}};
+const auth={get:k=>!!pin(k),set(k,v){pins[k]=v||'';try{v?sessionStorage.setItem('staf:'+k,v):sessionStorage.removeItem('staf:'+k)}catch(e){}}};
+function openStaf(k){
+  sk=k;const c=CAT[k];const sec=$('v-staf');sec.style.setProperty('--k',c.k);sec.style.setProperty('--kl',c.kl);
+  $('lockIc').innerHTML=document.querySelector(`label.cat.${k} .ic`).innerHTML;
+  $('lockT').textContent='Staf '+c.nama;$('dT').textContent='Aduan '+c.nama;
+  $('dSub').textContent='Data '+c.nama+' disimpan berasingan daripada kategori lain.';
+  $('fsub').innerHTML=['Semua jenis',...c.sub].map(s=>`<option>${esc(s)}</option>`).join('');
+  const ok=auth.get(k);
+  $('lock').classList.toggle('hide',ok);$('dash').classList.toggle('hide',!ok);$('pin').value='';$('perr').textContent='';
+  if(unsub){unsub();unsub=null}
+  if(ok){rows=[];$('list').innerHTML='<div class="empty">Memuatkan aduan…</div>';unsub=store.watch(k,r=>{rows=r;draw()})}
+}
+$('pfrm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const p=$('pin').value,k=sk;$('perr').textContent='Menyemak…';
+  call('loginStaf',k,p).then(()=>{auth.set(k,p);openStaf(k)}).catch(()=>{$('perr').textContent='PIN salah.'});
+});
+$('keluar').addEventListener('click',()=>{auth.set(sk,'');openStaf(sk)});
+$('muat').addEventListener('click',()=>reload());$('q').addEventListener('input',draw);$('fsub').addEventListener('change',draw);
+$('stats').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){fs=b.dataset.f;draw()}});
+function draw(){
+  const cnt={Semua:rows.length};ST.forEach(s=>cnt[s]=rows.filter(r=>r.status===s).length);
+  $('stats').innerHTML=['Semua',...ST].map(s=>`<button type="button" class="stat ${fs===s?'on':''}" data-f="${s}"><b>${cnt[s]}</b><span>${s==='Semua'?'Semua aduan':s}</span></button>`).join('');
+  const q=$('q').value.trim().toLowerCase();const fsub=$('fsub').selectedIndex>0?$('fsub').value:null;
+  const list=rows.filter(r=>(fs==='Semua'||r.status===fs)&&(!fsub||r.subkategori===fsub)&&(!q||[r.tiket,r.nama,r.lokasi,r.jabatan,r.subkategori,r.keterangan].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>String(b.dicipta).localeCompare(String(a.dicipta)));
+  if(!rows.length){$('list').innerHTML='<div class="empty">Belum ada aduan. Aduan baharu akan muncul di sini secara automatik.</div>';return}
+  if(!list.length){$('list').innerHTML='<div class="empty">Tiada aduan yang sepadan dengan tapisan.</div>';return}
+  const open=new Set([...document.querySelectorAll('#list details[open]')].map(d=>d.dataset.id));
+  $('list').innerHTML=list.map(r=>`<div class="item">
+    <div class="top"><span class="no">${esc(r.tiket)}</span><span class="pill s-${esc(String(r.status).split(' ')[0])}">${esc(r.status)}</span><span class="pill pri-${esc(r.keutamaan)}">${esc(r.keutamaan)}</span></div>
+    <div class="what">${esc(r.subkategori)} · ${esc(r.lokasi)}</div>
+    <div class="meta">${esc(r.nama)}${r.jabatan?' · '+esc(r.jabatan):''} · ${esc(fmt(r.dicipta))}</div>
+    <details data-id="${esc(r.id)}" ${open.has(r.id)?'open':''}><summary>Butiran & tindakan</summary><div class="det">
+      <p>${esc(r.keterangan)}</p><div class="meta">Telefon: ${esc(r.tel)}</div>
+      <div><label class="lbl" for="c-${esc(r.id)}">Catatan tindakan</label><textarea id="c-${esc(r.id)}" data-c="${esc(r.id)}" style="min-height:70px">${esc(r.catatan)}</textarea></div>
+      <div class="act"><select data-s="${esc(r.id)}" aria-label="Status">${ST.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select>
+      <button class="btn sm" type="button" data-save="${esc(r.id)}">Simpan</button><span class="note" data-m="${esc(r.id)}"></span></div>
+      <ul class="hist">${(r.sejarah||[]).map(x=>`<li>${esc(x.s)} · ${esc(fmt(x.t))}</li>`).join('')}</ul>
+    </div></details></div>`).join('');
+}
+$('list').addEventListener('click',async e=>{
+  const id=e.target.dataset.save;if(!id)return;
+  const r=rows.find(x=>x.id===id);if(!r)return;
+  const box=e.target.closest('.det');const s=box.querySelector('[data-s]').value;const c=box.querySelector('[data-c]').value.trim();
+  if(s===r.status&&c===(r.catatan||'')){box.querySelector('[data-m]').textContent='Tiada perubahan.';return}
+  const p={catatan:c,status:s};if(s!==r.status)p.sejarah=[...(r.sejarah||[]),{s,t:new Date().toISOString()}];
+  e.target.disabled=true;
+  try{const u=await store.upd(sk,id,p);const i=rows.findIndex(x=>x.id===id);if(i>-1)rows[i]={...u,id:u.tiket};draw();const m=document.querySelector(`[data-m="${CSS.escape(id)}"]`);if(m)m.textContent='Disimpan.'}catch(err){box.querySelector('[data-m]').textContent='Gagal disimpan.';e.target.disabled=false}
+});
+
+/* ---- Navigasi ---- */
+function route(){
+  const h=cur;const v=['aduan','semak','staf-ict','staf-teknikal'].includes(h)?h:'aduan';
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  $('v-aduan').classList.toggle('hide',v!=='aduan');$('v-semak').classList.toggle('hide',v!=='semak');$('v-staf').classList.toggle('hide',!v.startsWith('staf'));
+  if(v==='staf-ict')openStaf('ict');else if(v==='staf-teknikal')openStaf('tek');else if(unsub){unsub();unsub=null}
+}
+let cur='aduan';
+document.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();cur=a.dataset.v;route();try{google.script.history.replace(null,null,cur)}catch(x){}}));
+try{google.script.url.getLocation(l=>{if(l.hash){cur=l.hash;route()}})}catch(x){}
+route();
+
+}
+</script>
+</body>
+</html>
