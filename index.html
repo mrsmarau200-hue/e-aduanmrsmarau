@@ -258,7 +258,7 @@ body.dm .stat{border-radius:14px}
       </div>
       <div class="row2">
         <div class="f"><label for="emel">Emel <span class="req">*</span></label><input id="emel" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nama@mara.gov.my"><p class="note" style="margin:4px 0 0">No. tiket dan status aduan akan dihantar ke emel ini.</p></div>
-        <div class="f"><label for="jab">Jabatan / unit</label><input id="jab" type="text"></div>
+        <div class="f"><label for="jab">Jabatan / unit</label><select id="jab"><option value="">Pilih jabatan / unit</option></select><input id="jabLain" type="text" class="hide" placeholder="Nyatakan jabatan / unit" style="margin-top:8px" aria-label="Jabatan / unit lain"></div>
       </div>
       <div class="row2">
         <div class="f"><label for="lok">Lokasi kerosakan <span class="req">*</span></label><input id="lok" type="text" placeholder="Cth: Blok B, Aras 2, Bilik 204"></div>
@@ -363,6 +363,12 @@ body.dm .stat{border-radius:14px}
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin:16px 0 6px"><h2 style="margin:0;font-size:20px">Pengguna berdaftar</h2><button class="btn sm" id="bukaDaftar" type="button">+ Daftar pengguna</button></div>
         <p class="note" style="margin:0 0 12px">Staf ICT hanya nampak aduan ICT, staf Teknikal hanya aduan Teknikal. <b>Admin</b> nampak kedua-duanya dan boleh daftar pengguna. Tanda <b>Terima email</b> untuk PIC yang perlu dapat email setiap aduan baharu.</p>
         <div class="list" id="ulist"></div>
+        <div class="card" style="margin-top:22px;padding:18px">
+          <h2 style="margin:0 0 4px;font-size:18px">Senarai jabatan / unit</h2>
+          <p class="note" style="margin:0 0 10px">Pilihan dalam borang aduan. Tulis satu jabatan satu baris. Pilihan "Lain-lain" ditambah sendiri di hujung senarai.</p>
+          <textarea id="jabList" style="min-height:220px" aria-label="Senarai jabatan"></textarea>
+          <div class="act" style="margin-top:10px"><button class="btn sm" id="jabSimpan" type="button">Simpan senarai</button><span class="note" id="jabMsg"></span></div>
+        </div>
       </div>
     </div>
       </section>
@@ -413,6 +419,13 @@ const call=async(fn,...a)=>{
   }
   return baca(r);
 };
+/* Senarai jabatan / unit (diurus admin dalam tab Pengguna) */
+let JAB=['Pentadbiran','Pejabat Pengetua','Akademik','Hal Ehwal Pelajar (HEP)','Asrama / Warden','Kaunseling','Kokurikulum','Pusat Sumber','Makmal','ICT','PPTK','Dewan Makan','Keselamatan','Penyelenggaraan'];
+try{const j=JSON.parse(localStorage.getItem('jabatan')||'null');if(Array.isArray(j)&&j.length)JAB=j}catch(e){}
+function isiJab(){const v=$('jab').value;$('jab').innerHTML='<option value="">Pilih jabatan / unit</option>'+[...JAB,'Lain-lain'].map(x=>`<option>${esc(x)}</option>`).join('');if([...JAB,'Lain-lain'].includes(v))$('jab').value=v}
+async function muatJab(){try{const l=await call('senaraiJabatan');if(Array.isArray(l)&&l.length){JAB=l;try{localStorage.setItem('jabatan',JSON.stringify(l))}catch(e){}isiJab()}}catch(e){}}
+$('jab').addEventListener('change',()=>{const o=$('jab').value==='Lain-lain';$('jabLain').classList.toggle('hide',!o);if(o)$('jabLain').focus()});
+isiJab();muatJab();
 const store={
   add:(k,o)=>call('hantarAduan',k,o),
   find:(k,id)=>call('semakTiket',id),
@@ -449,7 +462,7 @@ $('gbr').addEventListener('change',async()=>{
 $('gbrPrev').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){gbrList.splice(+b.dataset.rm,1);drawGbr()}});
 $('frm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const v={gambar:gbrList.map(g=>({data:g})),nama:$('nama').value.trim(),tel:$('tel').value.trim(),emel:$('emel').value.trim(),jabatan:$('jab').value.trim(),lokasi:$('lok').value.trim(),harta:$('harta').value.trim(),keterangan:$('ket').value.trim(),keutamaan:$('pri').value};
+  const v={gambar:gbrList.map(g=>({data:g})),nama:$('nama').value.trim(),tel:$('tel').value.trim(),emel:$('emel').value.trim(),jabatan:($('jab').value==='Lain-lain'?$('jabLain').value:$('jab').value).trim(),lokasi:$('lok').value.trim(),harta:$('harta').value.trim(),keterangan:$('ket').value.trim(),keutamaan:$('pri').value};
   const miss=[];if(!kat)miss.push('kategori');if(kat&&!sub)miss.push('jenis kerosakan');if(!v.nama)miss.push('nama');if(!v.tel)miss.push('no. telefon');if(!v.emel)miss.push('emel');if(!v.lokasi)miss.push('lokasi');if(!v.keterangan)miss.push('keterangan');
   if(miss.length){$('ferr').textContent='Sila lengkapkan: '+miss.join(', ')+'.';return}
   if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v.emel)){$('ferr').textContent='Emel tidak sah. Contoh: nama@mara.gov.my';return}
@@ -463,7 +476,7 @@ $('frm').addEventListener('submit',async e=>{
 });
 $('copyNo').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('okNo').textContent);$('copyNo').textContent='Disalin'}catch(e){$('copyNo').textContent='Tidak dapat menyalin'}setTimeout(()=>$('copyNo').textContent='Salin nombor tiket',1600)});
 $('baru').addEventListener('click',()=>{gbrList=[];drawGbr();
-  $('frm').reset();kat=sub=null;$('subWrap').classList.add('hide');$('ok').classList.add('hide');$('frm').classList.remove('hide');window.scrollTo(0,0);
+  $('frm').reset();$('jabLain').classList.add('hide');kat=sub=null;$('subWrap').classList.add('hide');$('ok').classList.add('hide');$('frm').classList.remove('hide');window.scrollTo(0,0);
 });
 
 /* ---- Semak status ---- */
@@ -578,8 +591,16 @@ function drawRing(){
   $('terkini').innerHTML=T.length?`<div class="rec">${T.map(r=>`<div class="r"><span class="no">${esc(r.tiket)}</span><div><b style="font-size:15px">${esc(r.subkategori)}</b><div class="m">${esc(r.lokasi)} · ${esc(r.nama)} · ${esc(fmt(r.dicipta))}</div></div><span class="pill s-${esc(String(r.status).split(' ')[0])}">${esc(r.status)}</span></div>`).join('')}</div>`:kosong('Belum ada aduan. Aduan baharu akan muncul di sini secara automatik.');
 }
 $('bukaDaftar').addEventListener('click',()=>{['cari','nId','nNama','nJaw','nEmel'].forEach(x=>$(x).value='');$('cariHasil').innerHTML='';$('nMsg').textContent='';$('nEm').checked=false;$('dDaftar').showModal();$('cari').focus()});
+$('jabSimpan').addEventListener('click',async()=>{
+  const l=$('jabList').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  $('jabSimpan').disabled=true;$('jabMsg').textContent='Menyimpan…';
+  try{JAB=await call('simpanJabatan',tok(),l);try{localStorage.setItem('jabatan',JSON.stringify(JAB))}catch(e){}isiJab();$('jabList').value=JAB.join('\n');$('jabMsg').textContent='Disimpan.'}
+  catch(e){if(!sesiRalat(e))$('jabMsg').textContent=e.message}
+  $('jabSimpan').disabled=false;
+});
 $('tutupDaftar').addEventListener('click',()=>$('dDaftar').close());
 async function muatPengguna(){
+  $('jabList').value=JAB.join('\n');muatJab().then(()=>{$('jabList').value=JAB.join('\n')});
   $('ulist').innerHTML='<div class="empty">Memuatkan…</div>';
   try{staf=await call('senaraiPengguna',tok());drawStaf()}catch(e){if(!sesiRalat(e))$('ulist').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
   if(!dir)call('direktori',tok()).then(d=>{dir=d;if($('cari').value)$('cari').dispatchEvent(new Event('input'))}).catch(()=>{});
