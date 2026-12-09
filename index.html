@@ -90,6 +90,13 @@ textarea{min-height:110px;resize:vertical}
 .hide{display:none!important}
 @media(max-width:600px){.cats,.row2{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}label.cat{padding:16px;display:flex;gap:14px;align-items:center}label.cat .ic{margin:0;flex:none}}
 @media(prefers-reduced-motion:reduce){label.cat{transition:none}}
+.sr{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.upl{display:flex;gap:10px;align-items:center;justify-content:center;border:1.5px dashed var(--line);border-radius:12px;padding:14px;cursor:pointer;color:var(--mut);font-weight:600;font-size:15px;min-height:56px}
+.upl:hover{border-color:var(--ink);color:var(--ink)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumbs .t{position:relative;width:92px;height:92px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-weight:800;cursor:pointer;line-height:1}
 .brand img{height:40px;width:auto;flex:none}
 .brand small{display:block;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}
 .vtabs{display:flex;gap:4px;margin:18px 0 4px;border-bottom:1px solid var(--line)}
@@ -217,6 +224,10 @@ body.dm .stat{border-radius:14px}
         <div class="f"><label for="lok">Lokasi kerosakan <span class="req">*</span></label><input id="lok" type="text" placeholder="Cth: Blok B, Aras 2, Bilik 204"></div>
       </div>
       <div class="f"><label for="ket">Keterangan kerosakan <span class="req">*</span></label><textarea id="ket" placeholder="Terangkan apa yang berlaku"></textarea></div>
+      <div class="f"><label for="gbr">Gambar kerosakan <span class="note" style="font-weight:600">(pilihan, maksimum 3)</span></label>
+        <label class="upl" for="gbr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg><span>Ambil gambar atau pilih dari galeri</span></label>
+        <input id="gbr" type="file" accept="image/*" multiple class="sr">
+        <div id="gbrPrev" class="thumbs"></div></div>
       <div class="f"><label for="pri">Tahap keutamaan</label><select id="pri"><option>Rendah</option><option selected>Sederhana</option><option>Tinggi</option></select></div>
       <div id="ferr" class="err" role="alert"></div>
       <button class="btn" id="hantar" type="submit">Hantar aduan</button>
@@ -341,6 +352,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=iso=>{try{return new Date(iso).toLocaleString('ms-MY',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return iso}};
 const pad=n=>String(n).padStart(4,'0');
+const thumbs=ids=>(ids&&ids.length)?`<div class="thumbs">${ids.map(id=>`<a class="t" href="https://drive.google.com/file/d/${encodeURIComponent(id)}/view" target="_blank" rel="noopener"><img loading="lazy" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w300" alt="Gambar kerosakan"></a>`).join('')}</div>`:'';
 
 /* ---- Storan: Google Apps Script (dua Google Sheet berasingan) ---- */
 const SAMBUNG_GAGAL='Tak dapat sambung ke Apps Script. Buka pautan Web app dalam pelayar: mesti keluar "API berfungsi".';
@@ -377,9 +389,21 @@ document.querySelectorAll('input[name=kat]').forEach(r=>r.addEventListener('chan
   $('sub').innerHTML=c.sub.map((s,i)=>`<label><input type="radio" name="sub" value="${i}"><span>${esc(s)}</span></label>`).join('');
   $('sub').querySelectorAll('input').forEach(x=>x.addEventListener('change',()=>{sub=c.sub[+x.value]}));
 }));
+/* ---- Gambar: kecilkan dalam pelayar (maks 1280px, JPEG) sebelum hantar ---- */
+let gbrList=[];
+const kecil=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f);const im=new Image();
+  im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
+function drawGbr(){$('gbrPrev').innerHTML=gbrList.map((g,i)=>`<div class="t"><img src="${g}" alt="Gambar ${i+1}"><button type="button" data-rm="${i}" aria-label="Buang gambar ${i+1}">×</button></div>`).join('')}
+$('gbr').addEventListener('change',async()=>{
+  for(const f of [...$('gbr').files]){if(gbrList.length>=3)break;if(!/^image\//.test(f.type))continue;try{gbrList.push(await kecil(f))}catch(e){}}
+  $('gbr').value='';drawGbr();$('ferr').textContent=gbrList.length>=3?'':'';
+});
+$('gbrPrev').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){gbrList.splice(+b.dataset.rm,1);drawGbr()}});
 $('frm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const v={nama:$('nama').value.trim(),tel:$('tel').value.trim(),jabatan:$('jab').value.trim(),lokasi:$('lok').value.trim(),keterangan:$('ket').value.trim(),keutamaan:$('pri').value};
+  const v={gambar:gbrList.map(g=>({data:g})),nama:$('nama').value.trim(),tel:$('tel').value.trim(),jabatan:$('jab').value.trim(),lokasi:$('lok').value.trim(),keterangan:$('ket').value.trim(),keutamaan:$('pri').value};
   const miss=[];if(!kat)miss.push('kategori');if(kat&&!sub)miss.push('jenis kerosakan');if(!v.nama)miss.push('nama');if(!v.tel)miss.push('no. telefon');if(!v.lokasi)miss.push('lokasi');if(!v.keterangan)miss.push('keterangan');
   if(miss.length){$('ferr').textContent='Sila lengkapkan: '+miss.join(', ')+'.';return}
   $('ferr').textContent='';$('hantar').disabled=true;$('hantar').textContent='Menghantar…';
@@ -391,7 +415,7 @@ $('frm').addEventListener('submit',async e=>{
   $('hantar').disabled=false;$('hantar').textContent='Hantar aduan';
 });
 $('copyNo').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('okNo').textContent);$('copyNo').textContent='Disalin'}catch(e){$('copyNo').textContent='Tidak dapat menyalin'}setTimeout(()=>$('copyNo').textContent='Salin nombor tiket',1600)});
-$('baru').addEventListener('click',()=>{
+$('baru').addEventListener('click',()=>{gbrList=[];drawGbr();
   $('frm').reset();kat=sub=null;$('subWrap').classList.add('hide');$('ok').classList.add('hide');$('frm').classList.remove('hide');window.scrollTo(0,0);
 });
 
@@ -407,7 +431,7 @@ $('sfrm').addEventListener('submit',async e=>{
   const h=(a.sejarah||[]).map(x=>`<li>${esc(x.s)} · ${esc(fmt(x.t))}</li>`).join('');
   $('sres').innerHTML=`<div class="item" style="--k:${CAT[k].k}"><div class="top"><span class="no">${esc(a.tiket)}</span><span class="pill s-${esc(String(a.status).split(' ')[0])}">${esc(a.status)}</span></div>
   <div class="what">${esc(a.subkategori)}</div><div class="meta">${esc(a.lokasi)} · dihantar ${esc(fmt(a.dicipta))}</div>
-  ${a.catatan?`<p style="margin:10px 0 0"><b>Catatan staf:</b> ${esc(a.catatan)}</p>`:''}<ul class="hist" style="margin-top:10px">${h}</ul></div>`;
+  ${thumbs(a.gambar)}${a.catatan?`<p style="margin:10px 0 0"><b>Catatan staf:</b> ${esc(a.catatan)}</p>`:''}<ul class="hist" style="margin-top:10px">${h}</ul></div>`;
 });
 
 /* ---- Papan pemuka staf: SATU log masuk, terus ke kumpulan sendiri ---- */
@@ -627,7 +651,7 @@ function draw(){
     <div class="what">${esc(r.subkategori)} · ${esc(r.lokasi)}</div>
     <div class="meta">${esc(r.nama)}${r.jabatan?' · '+esc(r.jabatan):''} · ${esc(fmt(r.dicipta))}</div>
     <details data-id="${esc(r.id)}" ${open.has(r.id)?'open':''}><summary>Butiran & tindakan</summary><div class="det">
-      <p>${esc(r.keterangan)}</p><div class="meta">Telefon: ${esc(r.tel)}</div>
+      <p>${esc(r.keterangan)}</p>${thumbs(r.gambar)}<div class="meta">Telefon: ${esc(r.tel)}</div>
       <div><label class="lbl" for="c-${esc(r.id)}">Catatan tindakan</label><textarea id="c-${esc(r.id)}" data-c="${esc(r.id)}" style="min-height:70px">${esc(r.catatan)}</textarea></div>
       <div class="act"><select data-s="${esc(r.id)}" aria-label="Status">${ST.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select>
       <button class="btn sm" type="button" data-save="${esc(r.id)}">Simpan</button><span class="note" data-m="${esc(r.id)}"></span></div>
