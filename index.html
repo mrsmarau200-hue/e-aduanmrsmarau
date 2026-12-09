@@ -260,7 +260,10 @@ body.dm .stat{border-radius:14px}
         <div class="f"><label for="emel">Emel <span class="req">*</span></label><input id="emel" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nama@mara.gov.my"><p class="note" style="margin:4px 0 0">No. tiket dan status aduan akan dihantar ke emel ini.</p></div>
         <div class="f"><label for="jab">Jabatan / unit</label><input id="jab" type="text"></div>
       </div>
-      <div class="f"><label for="lok">Lokasi kerosakan <span class="req">*</span></label><input id="lok" type="text" placeholder="Cth: Blok B, Aras 2, Bilik 204"></div>
+      <div class="row2">
+        <div class="f"><label for="lok">Lokasi kerosakan <span class="req">*</span></label><input id="lok" type="text" placeholder="Cth: Blok B, Aras 2, Bilik 204"></div>
+        <div class="f"><label for="harta">No. harta / No. siri <span class="note" style="font-weight:600">(jika ada)</span></label><input id="harta" type="text" autocapitalize="characters" spellcheck="false" placeholder="Cth: MRSM/ARAU/H/2023/0123"><p class="note" style="margin:4px 0 0">Lihat pelekat harta atau label pada peralatan.</p></div>
+      </div>
       <div class="f"><label for="ket">Keterangan kerosakan <span class="req">*</span></label><textarea id="ket" placeholder="Terangkan apa yang berlaku"></textarea></div>
       <hr class="sep">
       <div class="step"><span class="sn">3</span><div><h2>Gambar &amp; keutamaan</h2><p>Gambar tidak wajib, tetapi membantu juruteknik.</p></div></div>
@@ -340,7 +343,7 @@ body.dm .stat{border-radius:14px}
       <div id="vSenarai">
       <div class="stats" id="stats"></div>
       <div class="tools">
-        <input id="q" type="text" placeholder="Cari tiket, nama, lokasi…" aria-label="Cari">
+        <input id="q" type="text" placeholder="Cari tiket, nama, lokasi, no. harta…" aria-label="Cari">
         <select id="fthn" aria-label="Tahun"></select><select id="fbln" aria-label="Bulan"></select>
         <button class="btn ghost sm" id="muat" type="button">Muat semula</button>
       </div>
@@ -446,7 +449,7 @@ $('gbr').addEventListener('change',async()=>{
 $('gbrPrev').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){gbrList.splice(+b.dataset.rm,1);drawGbr()}});
 $('frm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const v={gambar:gbrList.map(g=>({data:g})),nama:$('nama').value.trim(),tel:$('tel').value.trim(),emel:$('emel').value.trim(),jabatan:$('jab').value.trim(),lokasi:$('lok').value.trim(),keterangan:$('ket').value.trim(),keutamaan:$('pri').value};
+  const v={gambar:gbrList.map(g=>({data:g})),nama:$('nama').value.trim(),tel:$('tel').value.trim(),emel:$('emel').value.trim(),jabatan:$('jab').value.trim(),lokasi:$('lok').value.trim(),harta:$('harta').value.trim(),keterangan:$('ket').value.trim(),keutamaan:$('pri').value};
   const miss=[];if(!kat)miss.push('kategori');if(kat&&!sub)miss.push('jenis kerosakan');if(!v.nama)miss.push('nama');if(!v.tel)miss.push('no. telefon');if(!v.emel)miss.push('emel');if(!v.lokasi)miss.push('lokasi');if(!v.keterangan)miss.push('keterangan');
   if(miss.length){$('ferr').textContent='Sila lengkapkan: '+miss.join(', ')+'.';return}
   if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v.emel)){$('ferr').textContent='Emel tidak sah. Contoh: nama@mara.gov.my';return}
@@ -474,7 +477,7 @@ $('sfrm').addEventListener('submit',async e=>{
   if(!a){$('sres').innerHTML=`<div class="empty">Tiket ${esc(id)} tidak dijumpai.</div>`;return}
   const h=(a.sejarah||[]).map(x=>`<li>${esc(x.s)} · ${esc(fmt(x.t))}</li>`).join('');
   $('sres').innerHTML=`<div class="item" style="--k:${CAT[k].k}"><div class="top"><span class="no">${esc(a.tiket)}</span><span class="pill s-${esc(String(a.status).split(' ')[0])}">${esc(a.status)}</span></div>
-  <div class="what">${esc(a.subkategori)}</div><div class="meta">${esc(a.lokasi)} · dihantar ${esc(fmt(a.dicipta))}</div>
+  <div class="what">${esc(a.subkategori)}</div><div class="meta">${esc(a.lokasi)}${a.harta?' · No. harta: '+esc(a.harta):''} · dihantar ${esc(fmt(a.dicipta))}</div>
   ${thumbs(a.gambar)}${a.catatan?`<p style="margin:10px 0 0"><b>Catatan staf:</b> ${esc(a.catatan)}</p>`:''}<ul class="hist" style="margin-top:10px">${h}</ul></div>`;
 });
 
@@ -666,16 +669,16 @@ function drawLap(){
   <div><b>${l.length?Math.round(n('Selesai')/l.length*100):0}%</b><span>Kadar selesai</span></div><div><b>${purata==null?'-':purata.toFixed(1)}</b><span>Purata hari selesai</span></div></div>
   ${byJ.length?`<table class="tbl" style="max-width:640px"><thead><tr><th>Jenis kerosakan</th><th>Jumlah</th><th>Baru</th><th>Dalam Tindakan</th><th>Selesai</th></tr></thead><tbody>${byJ.map(([s,x])=>`<tr><td>${esc(s)}</td><td>${x.length}</td>${ST.map(t=>`<td>${x.filter(r=>r.status===t).length}</td>`).join('')}</tr>`).join('')}</tbody></table>`:''}
   <h3 style="margin:18px 0 0;font-size:15px">Senarai aduan</h3>
-  ${l.length?`<div class="twrap"><table class="tbl"><thead><tr><th>Bil</th><th>No. tiket</th><th>Tarikh aduan</th><th>Jenis</th><th>Lokasi</th><th>Pengadu</th><th>Keterangan</th><th>Keutamaan</th><th>Status</th><th>Tarikh selesai</th><th>Catatan / sejarah</th></tr></thead><tbody>
-  ${l.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.tiket)}</b></td><td>${esc(fmt(r.dicipta))}</td><td>${esc(r.subkategori)}</td><td>${esc(r.lokasi)}</td><td>${esc(r.nama)}${r.jabatan?'<br>'+esc(r.jabatan):''}</td><td>${esc(r.keterangan)}</td><td>${esc(r.keutamaan)}</td><td>${esc(r.status)}</td><td>${esc(selesaiPada(r)?fmt(selesaiPada(r)):'-')}</td><td>${r.catatan?esc(r.catatan)+'<br>':''}<span style="color:var(--mut)">${(r.sejarah||[]).map(x=>esc(x.s+' '+tgl(x.t)+(x.o?' ('+x.o+')':''))).join(' → ')}</span></td></tr>`).join('')}
+  ${l.length?`<div class="twrap"><table class="tbl"><thead><tr><th>Bil</th><th>No. tiket</th><th>Tarikh aduan</th><th>Jenis</th><th>Lokasi</th><th>No. harta / siri</th><th>Pengadu</th><th>Keterangan</th><th>Keutamaan</th><th>Status</th><th>Tarikh selesai</th><th>Catatan / sejarah</th></tr></thead><tbody>
+  ${l.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.tiket)}</b></td><td>${esc(fmt(r.dicipta))}</td><td>${esc(r.subkategori)}</td><td>${esc(r.lokasi)}</td><td>${esc(r.harta||'-')}</td><td>${esc(r.nama)}${r.jabatan?'<br>'+esc(r.jabatan):''}</td><td>${esc(r.keterangan)}</td><td>${esc(r.keutamaan)}</td><td>${esc(r.status)}</td><td>${esc(selesaiPada(r)?fmt(selesaiPada(r)):'-')}</td><td>${r.catatan?esc(r.catatan)+'<br>':''}<span style="color:var(--mut)">${(r.sejarah||[]).map(x=>esc(x.s+' '+tgl(x.t)+(x.o?' ('+x.o+')':''))).join(' → ')}</span></td></tr>`).join('')}
   </tbody></table></div>`:'<div class="empty">Tiada aduan dalam tempoh/tapisan ini.</div>'}
   <div class="lfoot"><span>Dijana oleh: ${esc(S&&S.staf.nama||'')}</span><span>Tarikh dijana: ${esc(fmt(new Date().toISOString()))}</span></div>`;
 }
 $('lCetak').addEventListener('click',()=>{drawLap();window.print()});
 $('lExcel').addEventListener('click',()=>{
   const l=lapRows();const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const H=['Bil','No. tiket','Tarikh aduan','Jenis','Lokasi','Pengadu','Telefon','Emel','Jabatan','Keterangan','Keutamaan','Status','Tarikh selesai','Catatan staf','Sejarah'];
-  const csv=[H,...l.map((r,i)=>[i+1,r.tiket,fmt(r.dicipta),r.subkategori,r.lokasi,r.nama,r.tel,r.emel,r.jabatan,r.keterangan,r.keutamaan,r.status,selesaiPada(r)?fmt(selesaiPada(r)):'',r.catatan,(r.sejarah||[]).map(x=>x.s+' '+fmt(x.t)+(x.o?' ('+x.o+')':'')).join(' -> ')])].map(r=>r.map(q).join(',')).join('\r\n');
+  const H=['Bil','No. tiket','Tarikh aduan','Jenis','Lokasi','No. harta / siri','Pengadu','Telefon','Emel','Jabatan','Keterangan','Keutamaan','Status','Tarikh selesai','Catatan staf','Sejarah'];
+  const csv=[H,...l.map((r,i)=>[i+1,r.tiket,fmt(r.dicipta),r.subkategori,r.lokasi,r.harta,r.nama,r.tel,r.emel,r.jabatan,r.keterangan,r.keutamaan,r.status,selesaiPada(r)?fmt(selesaiPada(r)):'',r.catatan,(r.sejarah||[]).map(x=>x.s+' '+fmt(x.t)+(x.o?' ('+x.o+')':'')).join(' -> ')])].map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
   a.download=`Laporan-Aduan-${CAT[sk].nama}-${tglLocal(new Date().toISOString())}.csv`;document.body.appendChild(a);a.click();a.remove();
 });
@@ -696,14 +699,14 @@ function draw(){
   const cnt={Semua:masa.length};ST.forEach(s=>cnt[s]=masa.filter(r=>r.status===s).length);
   $('stats').innerHTML=['Semua',...ST].map(s=>`<button type="button" class="stat ${fs===s?'on':''}" data-f="${s}"><b>${cnt[s]}</b><span>${s==='Semua'?'Semua aduan':s}</span></button>`).join('');
   const q=$('q').value.trim().toLowerCase();
-  const list=masa.filter(r=>(fs==='Semua'||r.status===fs)&&(!q||[r.tiket,r.nama,r.lokasi,r.jabatan,r.subkategori,r.keterangan].join(' ').toLowerCase().includes(q)))
+  const list=masa.filter(r=>(fs==='Semua'||r.status===fs)&&(!q||[r.tiket,r.nama,r.lokasi,r.harta,r.jabatan,r.subkategori,r.keterangan].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>String(b.dicipta).localeCompare(String(a.dicipta)));
   if(!rows.length){$('list').innerHTML='<div class="empty">Belum ada aduan. Aduan baharu akan muncul di sini secara automatik.</div>';return}
   if(!list.length){$('list').innerHTML='<div class="empty">Tiada aduan yang sepadan dengan tapisan.</div>';return}
   const open=new Set([...document.querySelectorAll('#list details[open]')].map(d=>d.dataset.id));
   $('list').innerHTML=list.map(r=>`<div class="item">
     <div class="top"><span class="no">${esc(r.tiket)}</span><span class="pill s-${esc(String(r.status).split(' ')[0])}">${esc(r.status)}</span><span class="pill pri-${esc(r.keutamaan)}">${esc(r.keutamaan)}</span></div>
-    <div class="what">${esc(r.subkategori)} · ${esc(r.lokasi)}</div>
+    <div class="what">${esc(r.subkategori)} · ${esc(r.lokasi)}</div>${r.harta?`<div class="meta">No. harta / siri: <b>${esc(r.harta)}</b></div>`:''}
     <div class="meta">${esc(r.nama)}${r.jabatan?' · '+esc(r.jabatan):''} · ${esc(fmt(r.dicipta))}</div>
     <details data-id="${esc(r.id)}" ${open.has(r.id)?'open':''}><summary>Butiran & tindakan</summary><div class="det">
       <p>${esc(r.keterangan)}</p>${thumbs(r.gambar)}<div class="meta">Telefon: ${esc(r.tel)}${r.emel?` · Emel: <a href="mailto:${esc(r.emel)}">${esc(r.emel)}</a>`:''}</div>
